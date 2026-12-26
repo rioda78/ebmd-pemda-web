@@ -2,7 +2,7 @@
 
 **Platform Modern Pengelolaan Barang Milik Daerah untuk Pemerintah Provinsi, Kabupaten, dan Kota.**
 
-Dirancang untuk membantu BPKAD, Pengurus Barang OPD, Inspektorat/APIP, dan Pimpinan Daerah mewujudkan penatausahaan aset daerah yang tertib administrasi, tertib fisik, dan tertib hukum — siap mempertahankan **Opini WTP BPK RI** dan meningkatkan capaian **MCP KPK**.
+Dirancang untuk membantu BPKAD, Pengurus Barang OPD, Inspektorat/APIP, dan Pimpinan Daerah dalam pengelolaan barang milik daerah yang baik dan sesuai aturan.
 
 ---
 
