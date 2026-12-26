@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict OvMWejesBjA6ARtICu1aSzhWqDK8gCPpZrvNIfm1XagYsovfdoQDnVEdkZou6YX
+\restrict NXQLgrC5bO0aU3Dpi4Ws2Pc2xioNK31fIkap1oL0WMmAN61S1Mbhq8A7gBoH2Wv
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -1673,7 +1673,9 @@ CREATE TABLE public.persediaan (
     valuation_method character varying(32) DEFAULT 'last_purchase_price'::character varying CONSTRAINT inventory_items_valuation_method_not_null NOT NULL,
     nearest_expiry_date date,
     created_at timestamp(6) without time zone,
-    updated_at timestamp(6) without time zone
+    updated_at timestamp(6) without time zone,
+    min_stock numeric(14,2) DEFAULT 5 NOT NULL,
+    location_rack character varying(120)
 );
 
 
@@ -2744,6 +2746,48 @@ CREATE TABLE public.penugasan_kend (
     created_at timestamp(6) without time zone,
     updated_at timestamp(6) without time zone
 );
+
+
+--
+-- Name: permintaan_persediaan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.permintaan_persediaan (
+    id bigint NOT NULL,
+    pemda_id bigint,
+    skpd_id bigint NOT NULL,
+    inventory_item_id bigint NOT NULL,
+    request_number character varying(255) NOT NULL,
+    requester_name character varying(255) NOT NULL,
+    requester_unit character varying(255),
+    requested_qty numeric(14,2) DEFAULT '1'::numeric NOT NULL,
+    approved_qty numeric(14,2) DEFAULT '0'::numeric NOT NULL,
+    purpose character varying(255),
+    status character varying(255) DEFAULT 'diajukan'::character varying NOT NULL,
+    approved_by bigint,
+    approved_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: permintaan_persediaan_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.permintaan_persediaan_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: permintaan_persediaan_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.permintaan_persediaan_id_seq OWNED BY public.permintaan_persediaan.id;
 
 
 --
@@ -4667,6 +4711,13 @@ ALTER TABLE ONLY public.penyusutan ALTER COLUMN id SET DEFAULT nextval('public.a
 
 
 --
+-- Name: permintaan_persediaan id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan ALTER COLUMN id SET DEFAULT nextval('public.permintaan_persediaan_id_seq'::regclass);
+
+
+--
 -- Name: persediaan id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5660,6 +5711,22 @@ ALTER TABLE ONLY public.langganan_pemda
 
 ALTER TABLE ONLY public.pengaturan_ops
     ADD CONSTRAINT pengaturan_ops_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: permintaan_persediaan permintaan_persediaan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT permintaan_persediaan_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: permintaan_persediaan permintaan_persediaan_request_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT permintaan_persediaan_request_number_unique UNIQUE (request_number);
 
 
 --
@@ -7443,6 +7510,20 @@ CREATE INDEX pemda_subscriptions_subscription_year_status_index ON public.langga
 
 
 --
+-- Name: permintaan_persediaan_inventory_item_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX permintaan_persediaan_inventory_item_id_index ON public.permintaan_persediaan USING btree (inventory_item_id);
+
+
+--
+-- Name: permintaan_persediaan_pemda_id_skpd_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX permintaan_persediaan_pemda_id_skpd_id_status_index ON public.permintaan_persediaan USING btree (pemda_id, skpd_id, status);
+
+
+--
 -- Name: pinjam_aset_asset_id_status_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8752,6 +8833,38 @@ ALTER TABLE ONLY public.pengaturan_ops
 
 
 --
+-- Name: permintaan_persediaan fk_permintaan_persediaan_approver; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT fk_permintaan_persediaan_approver FOREIGN KEY (approved_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: permintaan_persediaan fk_permintaan_persediaan_item; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT fk_permintaan_persediaan_item FOREIGN KEY (inventory_item_id) REFERENCES public.persediaan(id) ON DELETE CASCADE;
+
+
+--
+-- Name: permintaan_persediaan fk_permintaan_persediaan_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT fk_permintaan_persediaan_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: permintaan_persediaan fk_permintaan_persediaan_skpd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.permintaan_persediaan
+    ADD CONSTRAINT fk_permintaan_persediaan_skpd FOREIGN KEY (skpd_id) REFERENCES public.opd(id) ON DELETE CASCADE;
+
+
+--
 -- Name: pinjam_aset fk_pinjam_aset_approved_by; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9795,5 +9908,5 @@ ALTER TABLE ONLY public.unit_kerja
 -- PostgreSQL database dump complete
 --
 
-\unrestrict OvMWejesBjA6ARtICu1aSzhWqDK8gCPpZrvNIfm1XagYsovfdoQDnVEdkZou6YX
+\unrestrict NXQLgrC5bO0aU3Dpi4Ws2Pc2xioNK31fIkap1oL0WMmAN61S1Mbhq8A7gBoH2Wv
 
