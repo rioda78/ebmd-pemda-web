@@ -1,0 +1,31 @@
+================================================================
+  APLIKASI ASET PEMDA (e-BMD) — PANDUAN 3 LANGKAH (TANPA CMD)
+================================================================
+
+1. Pastikan PostgreSQL sudah terpasang di komputer Windows Anda
+   (unduh gratis di https://www.postgresql.org/download/windows/
+   dan ingat password yang Anda buat saat instalasi).
+
+2. Pastikan kedua file ini berada di SATU folder yang sama:
+   - aplikasi-aset-pemda.exe
+   - eBMD-Desktop.exe
+
+3. Klik dua kali (DOUBLE-CLICK) pada: eBMD-Desktop.exe
+   - Halaman Setup Awal akan terbuka otomatis.
+   - Cukup masukkan Password PostgreSQL Anda, lalu klik tombol
+     "Tes Koneksi, Simpan & Jalankan e-BMD".
+   - Database, seluruh tabel, dan akun login awal akan dibuat
+     OTOMATIS oleh aplikasi!
+
+AKUN LOGIN AWAL:
+  Email : superadmin@pemda.go.id
+  Sandi : password123
+  (Segera ganti sandi setelah masuk ke aplikasi)
+
+TIPS:
+- Ikon e-BMD akan selalu aktif di pojok kanan bawah taskbar
+  (Windows System Tray). Klik kanan ikon tersebut untuk membuka
+  aplikasi, cek pembaruan otomatis (SHA-256), atau keluar.
+- Untuk aktivasi Edisi Enterprise (1 OPD / 1 Pemda per Tahun
+  Anggaran), buka menu: Pengaturan & Sistem -> Lisensi & Serial Number.
+================================================================
