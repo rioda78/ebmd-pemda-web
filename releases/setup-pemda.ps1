@@ -92,14 +92,13 @@ if ($psql) {
 Write-Host "[2/4] Menjalankan migrasi database PostgreSQL..." -ForegroundColor Cyan
 & $exe migrate
 
-Write-Host "[3/4] Mengisi data awal & akun login default..." -ForegroundColor Cyan
+Write-Host "[3/4] Mengisi data referensi master BMD (kodefikasi & grup role)..." -ForegroundColor Cyan
 & $exe db:seed bmd
-& $exe db:seed database
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Green
-Write-Host "  AKUN LOGIN AWAL : superadmin@pemda.go.id" -ForegroundColor Green
-Write-Host "  KATA SANDI      : password123" -ForegroundColor Green
+Write-Host "  Instalasi selesai! Buka http://127.0.0.1:$appPort" -ForegroundColor Green
+Write-Host "  Silakan buat akun Admin pertama Anda di menu Daftar (/register)." -ForegroundColor Green
 Write-Host "================================================================" -ForegroundColor Green
 Write-Host "[4/4] Menjalankan server e-BMD di http://127.0.0.1:$appPort ..." -ForegroundColor Green
 Start-Process "http://127.0.0.1:$appPort"

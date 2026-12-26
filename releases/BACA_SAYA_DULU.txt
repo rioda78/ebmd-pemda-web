@@ -17,10 +17,11 @@
    - Database, seluruh tabel, dan akun login awal akan dibuat
      OTOMATIS oleh aplikasi!
 
-AKUN LOGIN AWAL:
-  Email : superadmin@pemda.go.id
-  Sandi : password123
-  (Segera ganti sandi setelah masuk ke aplikasi)
+AKUN LOGIN PERTAMA:
+  - Buka aplikasi lalu buat akun pertama Anda melalui menu Daftar (/register),
+    atau minta kredensial awal dari Admin Pengelola Pemda Anda.
+  - (Khusus lingkungan uji coba / demo, akun contoh hanya dibuat jika Anda
+    menjalankan perintah seeder demo secara manual.)
 
 TIPS:
 - Ikon e-BMD akan selalu aktif di pojok kanan bawah taskbar
