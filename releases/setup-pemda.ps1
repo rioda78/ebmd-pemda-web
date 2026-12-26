@@ -1,166 +1,135 @@
-<#
-.SYNOPSIS
-    Wizard Instalasi Cepat Aplikasi Aset Pemda (e-BMD Enterprise v3.0)
-    Mendukung Mode 1 (Embedded PostgreSQL Terkunci Otomatis - cukup tekan ENTER)
-    dan Mode 2 (Server PostgreSQL Eksternal untuk LAN / Data Center).
-#>
-$ErrorActionPreference = "Stop"
+# ==============================================================================
+# Setup Otomatis Aplikasi Aset Pemda (e-BMD Enterprise v3.0)
+# Mode 1: SQLite Standalone (Zero-Install, Instan, Tanpa Server Database)
+# Mode 2: PostgreSQL Server (LAN / Data Center Pemda)
+# ==============================================================================
 
-Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  WIZARD INSTALASI CEPAT - APLIKASI ASET PEMDA (e-BMD v3.0)     " -ForegroundColor Cyan
-Write-Host "  Embedded PostgreSQL Terkunci | 1 File .exe | Free/Enterprise  " -ForegroundColor Cyan
-Write-Host "================================================================" -ForegroundColor Cyan
+$ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+Write-Host ""
+Write-Host "==================================================================" -ForegroundColor Cyan
+Write-Host "  SETUP OTOMATIS APLIKASI ASET PEMDA (e-BMD ENTERPRISE v3.0)" -ForegroundColor Cyan
+Write-Host "  1 File .exe | SQLite Standalone & PostgreSQL Server" -ForegroundColor Cyan
+Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$exe = Join-Path $PSScriptRoot "aplikasi-aset-pemda.exe"
-if (-not (Test-Path $exe)) {
-    Write-Error "File aplikasi-aset-pemda.exe tidak ditemukan di folder yang sama."
+$exePath = Join-Path $PSScriptRoot "aplikasi-aset-pemda.exe"
+if (-not (Test-Path $exePath)) {
+    Write-Host "[ERROR] File aplikasi-aset-pemda.exe tidak ditemukan di folder ini!" -ForegroundColor Red
+    Write-Host "Pastikan setup-pemda.ps1 berada di folder yang sama dengan aplikasi-aset-pemda.exe." -ForegroundColor Yellow
+    Read-Host "Tekan Enter untuk keluar"
     exit 1
 }
 
-Write-Host "Pilih Mode Database:" -ForegroundColor Yellow
-Write-Host "  [1] Embedded PostgreSQL Terkunci Otomatis (Rekomendasi - cukup tekan ENTER)"
-Write-Host "  [2] Server PostgreSQL Eksternal (LAN / Data Center Pemda)"
-$modeChoice = Read-Host "Pilihan [default: 1]"
-if (-not $modeChoice) { $modeChoice = "1" }
-
-$appPort = Read-Host "Port Web Aplikasi [default: 8000]"
-if (-not $appPort) { $appPort = "8000" }
-
-$serialKey = Read-Host "Serial Number Enterprise (kosongkan untuk Edisi Free 1 OPD - 1 TA)"
-
-# Generate 32-byte random APP_KEY (base64)
-$bytes = New-Object byte[] 32
-[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$appKey = "base64:" + [Convert]::ToBase64String($bytes)
-
-# Cari folder binary PostgreSQL (portable pgsql\bin atau Program Files)
-function Find-PgBinDir {
-    $cands = @(
-        (Join-Path $PSScriptRoot "pgsql\bin"),
-        (Join-Path $PSScriptRoot "runtime\pgsql\bin")
-    )
-    foreach ($ver in @("18", "17", "16", "15", "14", "13")) {
-        $cands += "C:\Program Files\PostgreSQL\$ver\bin"
-    }
-    foreach ($d in $cands) {
-        if ((Test-Path (Join-Path $d "initdb.exe")) -and (Test-Path (Join-Path $d "pg_ctl.exe"))) {
-            return $d
-        }
-    }
-    return ""
+function New-RandomHex {
+    param([int]$Length = 24)
+    $bytes = New-Object byte[] $Length
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLower()
 }
-
-$embeddedFlag = "false"
-$dbUrl = ""
-
-if ($modeChoice -eq "1") {
-    $pgBin = Find-PgBinDir
-    if (-not $pgBin) {
-        Write-Error "Mesin PostgreSQL (initdb.exe/pg_ctl.exe) belum ditemukan di folder pgsql\bin maupun Program Files."
-        exit 1
-    }
-
-    $embeddedFlag = "true"
-    $pgPort = "54399"
-    $pgUser = "ebmd_vault"
-    $pgDb = "aplikasi_aset_pemda"
-    $pgData = Join-Path $PSScriptRoot "data\pgdata"
-    $logDir = Join-Path $PSScriptRoot "storage\logs"
-    New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-    New-Item -ItemType Directory -Force -Path (Split-Path $pgData -Parent) | Out-Null
-
-    # Password acak 36 karakter untuk mengunci cluster privat
-    $pwBytes = New-Object byte[] 18
-    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($pwBytes)
-    $masterPass = "eBMD#" + ([BitConverter]::ToString($pwBytes) -replace "-", "").ToLower()
-
-    if (-not (Test-Path (Join-Path $pgData "PG_VERSION"))) {
-        Write-Host "[1/4] Membuat cluster Embedded PostgreSQL Terkunci (scram-sha-256)..." -ForegroundColor Cyan
-        $pwFile = Join-Path $PSScriptRoot "data\.initpw.tmp"
-        [System.IO.File]::WriteAllText($pwFile, "$masterPass`n", (New-Object System.Text.UTF8Encoding($false)))
-        try {
-            & (Join-Path $pgBin "initdb.exe") -D $pgData -U $pgUser -A scram-sha-256 "--pwfile=$pwFile" -E UTF8 --no-locale | Out-Null
-        } finally {
-            Remove-Item -Force -ErrorAction SilentlyContinue $pwFile
-        }
-
-        $hba = "host all $pgUser 127.0.0.1/32 scram-sha-256`nhost all $pgUser ::1/128 scram-sha-256`n"
-        [System.IO.File]::WriteAllText((Join-Path $pgData "pg_hba.conf"), $hba, (New-Object System.Text.UTF8Encoding($false)))
-        $extraConf = "`nlisten_addresses = '127.0.0.1'`nport = $pgPort`npassword_encryption = scram-sha-256`nmax_connections = 50`nshared_buffers = 64MB`n"
-        Add-Content -Path (Join-Path $pgData "postgresql.conf") -Value $extraConf
-    } else {
-        # Jika cluster sudah ada, gunakan password dari .env lama bila tersedia
-        $oldEnv = Join-Path $PSScriptRoot ".env"
-        if (Test-Path $oldEnv) {
-            $m = Select-String -Path $oldEnv -Pattern "DATABASE_URL=postgres://[^:]+:([^@]+)@"
-            if ($m) { $masterPass = [Uri]::UnescapeDataString($m.Matches[0].Groups[1].Value) }
-        }
-    }
-
-    Write-Host "[1/4] Menyalakan Embedded PostgreSQL Terkunci di 127.0.0.1:$pgPort ..." -ForegroundColor Cyan
-    $pgLog = Join-Path $logDir "embedded-postgres.log"
-    & (Join-Path $pgBin "pg_ctl.exe") -D $pgData -l $pgLog -w -t 25 start 2>$null | Out-Null
-
-    $env:PGPASSWORD = $masterPass
-    $exists = & (Join-Path $pgBin "psql.exe") -h 127.0.0.1 -p $pgPort -U $pgUser -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$pgDb'" 2>$null
-    if ($exists -ne "1") {
-        & (Join-Path $pgBin "psql.exe") -h 127.0.0.1 -p $pgPort -U $pgUser -d postgres -c "CREATE DATABASE `"$pgDb`"" | Out-Null
-    }
-
-    $encPass = [Uri]::EscapeDataString($masterPass)
-    $dbUrl = "postgres://${pgUser}:${encPass}@127.0.0.1:${pgPort}/${pgDb}?sslmode=disable"
-} else {
-    $dbHost = Read-Host "Host PostgreSQL [default: 127.0.0.1]"
-    if (-not $dbHost) { $dbHost = "127.0.0.1" }
-    $dbPort = Read-Host "Port PostgreSQL [default: 5432]"
-    if (-not $dbPort) { $dbPort = "5432" }
-    $dbName = Read-Host "Nama Database PostgreSQL [default: aplikasi_aset_pemda]"
-    if (-not $dbName) { $dbName = "aplikasi_aset_pemda" }
-    $dbUser = Read-Host "Username PostgreSQL [default: postgres]"
-    if (-not $dbUser) { $dbUser = "postgres" }
-    $secPass = Read-Host "Password PostgreSQL" -AsSecureString
-    $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secPass)
-    $dbPass = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
-
-    $encUser = [Uri]::EscapeDataString($dbUser)
-    $encPass = [Uri]::EscapeDataString($dbPass)
-    $dbUrl = "postgres://${encUser}:${encPass}@${dbHost}:${dbPort}/${dbName}?sslmode=disable"
-}
-
-$envContent = @"
-APP_NAME="Aplikasi Aset Pemda (e-BMD)"
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=$appKey
-APP_URL=http://127.0.0.1:$appPort
-SERVER_ADDR=:$appPort
-
-BMD_EMBEDDED_PG=$embeddedFlag
-DATABASE_URL=$dbUrl
-SESSION_DRIVER=database
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-FILESYSTEM_DISK=local
-
-APP_LICENSE_KEY=$serialKey
-BMD_MEDIA_ROOT=storage/app/bmd-photos
-BMD_BACKUP_ROOT=storage/backups
-"@
 
 $envPath = Join-Path $PSScriptRoot ".env"
-[System.IO.File]::WriteAllText($envPath, $envContent, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "[2/4] File .env tersimpan & menjalankan migrasi database..." -ForegroundColor Cyan
-& $exe migrate
+$reuseExisting = $false
+if (Test-Path $envPath) {
+    $ans = Read-Host "Konfigurasi .env sudah ada. Langsung jalankan aplikasi? [Y/n]"
+    if ([string]::IsNullOrWhiteSpace($ans) -or $ans -match "^[Yy]") {
+        $reuseExisting = $true
+    }
+}
 
-Write-Host "[3/4] Mengisi data referensi master BMD (kodefikasi & grup role)..." -ForegroundColor Cyan
-& $exe db:seed bmd
+$appPort = "8000"
+if (-not $reuseExisting) {
+    Write-Host "Pilih Mode Database:" -ForegroundColor White
+    Write-Host "  [1] SQLite Standalone (Disarankan - Instan, tanpa instalasi database)" -ForegroundColor Green
+    Write-Host "  [2] PostgreSQL Server (Untuk jaringan LAN / Data Center Pemda)" -ForegroundColor Gray
+    Write-Host ""
+    $modeChoice = Read-Host "Pilihan Anda [1/2, default: 1]"
+    if ([string]::IsNullOrWhiteSpace($modeChoice)) { $modeChoice = "1" }
+
+    $appPortInput = Read-Host "Port Aplikasi Web Lokal [8000]"
+    if (-not [string]::IsNullOrWhiteSpace($appPortInput)) { $appPort = $appPortInput.Trim() }
+
+    $keyBytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($keyBytes)
+    $appKey = "base64:" + [Convert]::ToBase64String($keyBytes)
+
+    if ($modeChoice -eq "1") {
+        $dataDir = Join-Path $PSScriptRoot "data"
+        if (-not (Test-Path $dataDir)) {
+            New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+        }
+        $vaultKey = New-RandomHex 24
+        $dbUrl = "sqlite:data/ebmd.sqlite"
+        $vaultFlag = "true"
+        Write-Host ""
+        Write-Host "[1/3] Database SQLite disiapkan di folder data\ebmd.sqlite (tanpa server eksternal)." -ForegroundColor Green
+    } else {
+        Write-Host ""
+        Write-Host "Masukkan konfigurasi Server PostgreSQL:" -ForegroundColor Yellow
+        $pgHost = Read-Host "Host PostgreSQL [127.0.0.1]"
+        if ([string]::IsNullOrWhiteSpace($pgHost)) { $pgHost = "127.0.0.1" }
+        $pgPort = Read-Host "Port PostgreSQL [5432]"
+        if ([string]::IsNullOrWhiteSpace($pgPort)) { $pgPort = "5432" }
+        $pgDb = Read-Host "Nama Database [aplikasi_aset_pemda]"
+        if ([string]::IsNullOrWhiteSpace($pgDb)) { $pgDb = "aplikasi_aset_pemda" }
+        $pgUser = Read-Host "Username PostgreSQL [postgres]"
+        if ([string]::IsNullOrWhiteSpace($pgUser)) { $pgUser = "postgres" }
+        $pgPassSec = Read-Host "Password PostgreSQL" -AsSecureString
+        $pgPass = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($pgPassSec))
+        $pgUserEnc = [Uri]::EscapeDataString($pgUser)
+        $pgPassEnc = [Uri]::EscapeDataString($pgPass)
+        $dbUrl = "postgres://${pgUserEnc}:${pgPassEnc}@${pgHost}:${pgPort}/${pgDb}?sslmode=disable"
+        $vaultFlag = "false"
+        $vaultKey = ""
+    }
+
+    $envLines = @(
+        'APP_NAME="Aplikasi Aset Pemda"'
+        'APP_ENV=production'
+        "APP_KEY=$appKey"
+        'APP_DEBUG=false'
+        "APP_URL=http://127.0.0.1:$appPort"
+        ''
+        "BMD_SQLITE_VAULT=$vaultFlag"
+        "BMD_VAULT_KEY=$vaultKey"
+        "DATABASE_URL=$dbUrl"
+        'SESSION_DRIVER=database'
+        'CACHE_STORE=database'
+        'QUEUE_CONNECTION=database'
+        'FILESYSTEM_DISK=local'
+        'LOG_CHANNEL=stderr'
+        'LOG_LEVEL=info'
+    )
+    [System.IO.File]::WriteAllLines($envPath, $envLines, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "[1/3] File .env berhasil dibuat." -ForegroundColor Green
+} else {
+    $envRaw = Get-Content $envPath -Raw
+    if ($envRaw -match "APP_URL=https?://[^:\r\n]+:(\d+)") {
+        $appPort = $Matches[1]
+    }
+}
+
+Write-Host "[2/3] Menjalankan migrasi 67 tabel database..." -ForegroundColor Cyan
+& $exePath migrate
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[ERROR] Migrasi database gagal. Periksa konfigurasi di file .env." -ForegroundColor Red
+    Read-Host "Tekan Enter untuk keluar"
+    exit 1
+}
+
+Write-Host "[3/3] Mengisi data referensi awal (Wilayah, Kode Barang, Permendagri 19/2016)..." -ForegroundColor Cyan
+& $exePath db:seed bmd
 
 Write-Host ""
-Write-Host "================================================================" -ForegroundColor Green
-Write-Host "  Instalasi selesai! Buka http://127.0.0.1:$appPort" -ForegroundColor Green
-Write-Host "  Buat akun Admin pertama Anda di menu Daftar (/register)." -ForegroundColor Green
-Write-Host "================================================================" -ForegroundColor Green
-Write-Host "[4/4] Menjalankan server e-BMD di http://127.0.0.1:$appPort ..." -ForegroundColor Green
+Write-Host "==================================================================" -ForegroundColor Green
+Write-Host "  APLIKASI ASET PEMDA (e-BMD) SIAP DIGUNAKAN!" -ForegroundColor Green
+Write-Host "  Alamat Lokal : http://127.0.0.1:$appPort" -ForegroundColor White
+Write-Host "  Akun Pertama : Daftar lewat menu /register saat aplikasi terbuka" -ForegroundColor White
+Write-Host "  Tips Keamanan: Untuk enkripsi vault AES-256 otomatis, gunakan eBMD-Desktop.exe" -ForegroundColor Yellow
+Write-Host "==================================================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "Membuka browser... (Jangan tutup jendela ini selama aplikasi dipakai)" -ForegroundColor Cyan
+
 Start-Process "http://127.0.0.1:$appPort"
-& $exe serve --host 127.0.0.1 --port $appPort
+& $exePath serve --host 127.0.0.1 --port $appPort

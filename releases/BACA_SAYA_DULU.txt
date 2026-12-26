@@ -1,32 +1,46 @@
-================================================================
-  APLIKASI ASET PEMDA (e-BMD) — PANDUAN 3 LANGKAH (TANPA CMD)
-================================================================
+==========================================================================
+  APLIKASI ASET PEMDA (e-BMD ENTERPRISE v3.0)
+  Panduan Cepat Instalasi Windows (Tanpa Ribet / Tanpa Install Database)
+==========================================================================
 
-1. Pastikan PostgreSQL sudah terpasang di komputer Windows Anda
-   (unduh gratis di https://www.postgresql.org/download/windows/
-   dan ingat password yang Anda buat saat instalasi).
+CARA PALING MUDAH (DISARANKAN — 1 KLIK + VAULT ENKRIPSI AES-256):
+--------------------------------------------------------------------------
+1. Pastikan file berikut berada di 1 folder yang sama:
+   - eBMD-Desktop.exe         (Peluncur Desktop + Brankas AES-256-GCM)
+   - aplikasi-aset-pemda.exe  (Mesin Aplikasi e-BMD & SQLite bawaan)
 
-2. Pastikan kedua file ini berada di SATU folder yang sama:
-   - aplikasi-aset-pemda.exe
-   - eBMD-Desktop.exe
+2. Klik dua kali (double-click) file: eBMD-Desktop.exe
 
-3. Klik dua kali (DOUBLE-CLICK) pada: eBMD-Desktop.exe
-   - Halaman Setup Awal akan terbuka otomatis.
-   - Cukup masukkan Password PostgreSQL Anda, lalu klik tombol
-     "Tes Koneksi, Simpan & Jalankan e-BMD".
-   - Database, seluruh tabel, dan akun login awal akan dibuat
-     OTOMATIS oleh aplikasi!
+3. Saat pertama kali dijalankan, jendela Setup akan muncul otomatis:
+   - Pilih "SQLite Terenkripsi (Disarankan)" -> langsung jalan TANPA
+     menginstal PostgreSQL atau server database apa pun!
+   - (Opsional) Masukkan Password Kunci Database, atau kosongkan agar
+     aplikasi membuat kunci AES-256 otomatis.
+   - Klik "Simpan & Jalankan e-BMD".
+   - Aplikasi akan membuka jendela desktop (Edge/Chrome App Mode) dan
+     membuat ikon di pojok kanan bawah (System Tray).
 
-AKUN LOGIN PERTAMA:
-  - Buka aplikasi lalu buat akun pertama Anda melalui menu Daftar (/register),
-    atau minta kredensial awal dari Admin Pengelola Pemda Anda.
-  - (Khusus lingkungan uji coba / demo, akun contoh hanya dibuat jika Anda
-    menjalankan perintah seeder demo secara manual.)
+4. Saat Anda klik kanan ikon System Tray -> "Keluar", database SQLite
+   otomatis dikunci/dienkripsi ulang menjadi data\ebmd.vault (AES-256-GCM)
+   dan file database terbuka dihapus agar tidak bisa dibuka oleh aplikasi
+   SQLite pihak ketiga tanpa password kunci Anda.
 
-TIPS:
-- Ikon e-BMD akan selalu aktif di pojok kanan bawah taskbar
-  (Windows System Tray). Klik kanan ikon tersebut untuk membuka
-  aplikasi, cek pembaruan otomatis (SHA-256), atau keluar.
-- Untuk aktivasi Edisi Enterprise (1 OPD / 1 Pemda per Tahun
-  Anggaran), buka menu: Pengaturan & Sistem -> Lisensi & Serial Number.
-================================================================
+CARA ALTERNATIF (MODE SERVER / KONSOLE):
+--------------------------------------------------------------------------
+- Klik dua kali: JALANKAN_SETUP_PEMDA.bat
+  (Mendukung SQLite Standalone maupun PostgreSQL Server LAN/Data Center)
+
+MEMBUAT AKUN ADMIN PERTAMA:
+--------------------------------------------------------------------------
+- Setelah aplikasi terbuka di http://127.0.0.1:8000, klik menu
+  "Daftar" (/register) untuk membuat akun Administrator Pemda pertama Anda.
+- Demi keamanan, aplikasi TIDAK menyertakan password bawaan/hardcoded.
+
+EDISI & LISENSI:
+--------------------------------------------------------------------------
+- Edisi Gratis (Free Edition): Aktif penuh untuk 1 OPD pada Tahun
+  Anggaran pertama tanpa batasan jumlah aset, transaksi, maupun pengguna.
+- Edisi Berlisensi (1 OPD / 1 Pemda per Tahun Anggaran): Masukkan kode
+  lisensi resmi pada menu Pengaturan -> Lisensi & Langganan (tanpa perlu
+  mengunduh ulang file .exe).
+==========================================================================
