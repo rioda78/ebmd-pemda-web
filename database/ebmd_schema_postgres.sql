@@ -2605,7 +2605,8 @@ CREATE TABLE public.profil_pemda (
     one_device_one_username_override character varying(16) DEFAULT 'inherit'::character varying CONSTRAINT pemda_profiles_one_device_one_username_override_not_null NOT NULL,
     uuid character varying(36) DEFAULT (gen_random_uuid())::text CONSTRAINT pemda_profiles_uuid_not_null NOT NULL,
     allowed_ip_cidrs_override text,
-    working_hours_override character varying(24)
+    working_hours_override character varying(24),
+    dashboard_layout text
 );
 
 
