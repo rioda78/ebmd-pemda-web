@@ -10,6 +10,7 @@ Dirancang untuk membantu BPKAD, Pengurus Barang OPD, Inspektorat/APIP, dan Pimpi
 - **Aplikasi Mandiri Windows 64-bit (.exe)**: [`releases/aplikasi-aset-pemda.exe`](releases/aplikasi-aset-pemda.exe)
 - **Checksum SHA-256 Resmi**: [`releases/aplikasi-aset-pemda.exe.sha256`](releases/aplikasi-aset-pemda.exe.sha256)
 - **Wizard Instalasi Otomatis (2 Menit)**: [`releases/setup-pemda.ps1`](releases/setup-pemda.ps1)
+- **Skema Database PostgreSQL (DDL Lengkap)**: [`database/ebmd_schema_postgres.sql`](database/ebmd_schema_postgres.sql) (lihat [`database/README.md`](database/README.md))
 - **Buku Panduan Lengkap A–Z (DOCX, 12 Bab + Tangkapan Layar)**: [`docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx`](docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx)
 
 ---

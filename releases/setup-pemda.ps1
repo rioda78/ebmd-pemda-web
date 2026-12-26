@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Wizard Instalasi Cepat (2 Menit) Aplikasi Aset Pemda (e-BMD Enterprise v3.0)
     Menyiapkan file .env, membuat APP_KEY 256-bit acak, menjalankan migrasi PostgreSQL,
@@ -73,9 +73,12 @@ $envPath = Join-Path $PSScriptRoot ".env"
 $envContent | Out-File -Encoding utf8 $envPath
 Write-Host "`n[1/3] File .env berhasil dibuat di $envPath" -ForegroundColor Green
 
-Write-Host "[2/3] Menjalankan migrasi database PostgreSQL..." -ForegroundColor Cyan
+Write-Host "[2/4] Menjalankan migrasi database PostgreSQL..." -ForegroundColor Cyan
 & $exe migrate
 
-Write-Host "[3/3] Menjalankan server e-BMD di http://localhost:$appPort ..." -ForegroundColor Green
+Write-Host "[3/4] Mengisi data referensi awal (Wilayah, Kode Barang, SIPD 2023)..." -ForegroundColor Cyan
+& $exe db:seed
+
+Write-Host "[4/4] Menjalankan server e-BMD di http://localhost:$appPort ..." -ForegroundColor Green
 Start-Process "http://localhost:$appPort"
 & $exe serve
