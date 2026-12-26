@@ -110,7 +110,7 @@ if (-not $reuseExisting) {
     }
 }
 
-Write-Host "[2/3] Menjalankan migrasi 67 tabel database..." -ForegroundColor Cyan
+Write-Host "[2/3] Menjalankan migrasi database..." -ForegroundColor Cyan
 & $exePath migrate
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[ERROR] Migrasi database gagal. Periksa konfigurasi di file .env." -ForegroundColor Red

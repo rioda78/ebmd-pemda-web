@@ -4,242 +4,590 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>e-BMD Enterprise &mdash; Aplikasi Pengelolaan Aset Pemerintah Daerah</title>
+  <title>e-BMD Enterprise v3.0 &mdash; Aplikasi Pengelolaan Aset Pemerintah Daerah</title>
   <meta name="description"
-    content="Aplikasi Aset Pemda (e-BMD Enterprise v3.0): 1 File .exe untuk Edisi Free (1 OPD) &amp; Enterprise (Serial Number), PostgreSQL, untuk pengelolaan barang milik daerah yang baik dan sesuai aturan." />
+    content="Aplikasi Aset Pemda (e-BMD Enterprise v3.0): satu file .exe Windows untuk pengelolaan Barang Milik Daerah. Brankas SQLite AES-256-GCM, mode PostgreSQL Server, edisi Free 1 OPD dan Enterprise per Tahun Anggaran." />
+  <meta name="theme-color" content="#061a2e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="e-BMD Enterprise v3.0 — Aplikasi Aset Pemda" />
+  <meta property="og:description"
+    content="Satu file .exe untuk penatausahaan BMD, LKPD, Permendagri 47/2021, KIB A–F &amp; ATB, dan pengawasan aset. Brankas SQLite terenkripsi atau PostgreSQL Server." />
+  <meta property="og:image" content="assets/screenshots/03_dashboard.png" />
+  <link rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
 </head>
 
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <div class="brand">
-        <span class="brand-badge">e-BMD</span>
-        <div>
-          <div class="brand-title">Aplikasi Aset Pemda</div>
-          <div class="brand-sub">Enterprise v3.0 &bull; Pengelolaan BMD yang Baik &amp; Sesuai Aturan</div>
-        </div>
-      </div>
-      <nav class="nav-links">
-        <a href="#fitur">Fitur Unggulan</a>
+  <a class="skip-link" href="#konten">Lewati ke konten utama</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5c0 4.6 3 8.6 7 10 4-1.4 7-5.4 7-10V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12" />
+      <path d="m8 11 4 4 4-4" />
+      <path d="M5 20h14" />
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6" />
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 16 9 5 9-5" />
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path d="M4 20V10" />
+      <path d="M10 20V4" />
+      <path d="M16 20v-7" />
+      <path d="M22 20H2" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      <path d="M12 14v3" />
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 9-9 3 3-3 3 2 2-3 3-2-2-2 2" />
+    </symbol>
+    <symbol id="i-database" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+      <path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" />
+    </symbol>
+    <symbol id="i-network" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="2.5" />
+      <circle cx="5" cy="19" r="2.5" />
+      <circle cx="19" cy="19" r="2.5" />
+      <path d="M12 7.5v4m0 0-5 5m5-5 5 5" />
+    </symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24">
+      <path d="M4 17a8 8 0 1 1 16 0" />
+      <path d="m12 14 4-4" />
+      <circle cx="12" cy="15" r="1" />
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5" />
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z" />
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24">
+      <path d="m5 7 5 5-5 5" />
+      <path d="M12 17h7" />
+    </symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17 20v.01M20 17v.01" />
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#beranda" aria-label="Aplikasi Aset Pemda — beranda">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+        <span class="brand-text">
+          <span class="brand-name">Aplikasi Aset Pemda</span>
+          <span class="brand-sub">e-BMD Enterprise v3.0</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false"
+        aria-controls="siteNav">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+      </button>
+      <nav class="nav" id="siteNav" aria-label="Navigasi utama">
+        <a href="#fitur">Fitur</a>
         <a href="#tampilan">Tampilan</a>
-        <a href="#edisi">Free vs Enterprise</a>
-        <a href="#unduh" class="btn btn-sm btn-primary">Unduh .exe &amp; Panduan</a>
+        <a href="#keamanan">Keamanan</a>
+        <a href="#edisi">Edisi</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-accent btn-sm" href="#unduh">
+          <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+          Unduh v3.0
+        </a>
       </nav>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="pill">Permendagri 7/2024 &bull; KSAP PP 71/2010 &bull; SIPD 2023 &bull; SPBE/BSSN</div>
-        <h1>Satu Platform Modern untuk Pengelolaan <span>Barang Milik Daerah</span> yang Baik &amp; Sesuai Aturan.</h1>
-        <p class="hero-desc">
-          Dirancang untuk Pemerintah Provinsi, Kabupaten, dan Kota (BPKAD, Pengurus Barang OPD, Inspektorat/APIP, dan
-          Pimpinan Daerah).
-          Tersedia dalam <strong>1 file .exe mandiri</strong> (tanpa folder source code) berbasis PostgreSQL &mdash;
-          langsung gratis untuk 1 OPD,
-          dan tinggal aktivasi <strong>Serial Number</strong> untuk membuka seluruh fitur Enterprise tanpa migrasi ulang
-          data.
-        </p>
-        <div class="hero-actions">
-          <a href="#unduh" class="btn btn-primary btn-lg">Unduh aplikasi-aset-pemda.exe</a>
-          <a href="docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx" class="btn btn-outline btn-lg" download>
-            Unduh Panduan A&ndash;Z (.docx)
-          </a>
-        </div>
-        <div class="hero-stats">
-          <div><strong>57+</strong><span>Modul &amp; Tabel Terstruktur</span></div>
-          <div><strong>1 File</strong><span>.exe Sama (Free &amp; Enterprise)</span></div>
-          <div><strong>AES-256</strong><span>Backup Anti-Ransomware</span></div>
-          <div><strong>Serial Key</strong><span>Aktivasi Instan Tanpa Migrasi</span></div>
-        </div>
-      </div>
-      <div class="hero-card">
-        <img src="assets/screenshots/03_dashboard.png" alt="Dashboard Eksekutif Aplikasi Aset Pemda" />
-        <div class="hero-card-cap">Dashboard Eksekutif e-BMD Enterprise v3.0 &mdash; Real-time KIB A&ndash;F &amp; ATB
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="fitur" class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>Dirancang untuk Pengelolaan Barang Milik Daerah yang Baik dan Sesuai Aturan</h2>
-        <p>Seluruh fitur dibangun berdasarkan praktik nyata pengelolaan barang milik daerah, KSAP, dan peraturan
-          perundang-undangan yang berlaku.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Siklus Penuh BMD &amp; KIB A&ndash;F / ATB</h3>
-          <p>RKBMD, Pengadaan SP2D + Belanja Penunjang, Register KIB A&ndash;F &amp; ATB terpisah, KIR Ruangan, Surat
-            Resmi multi-lampiran, Mutasi SKPD, hingga Pindah Antar Pemda (P3D/Hibah).</p>
-        </div>
-        <div class="card">
-          <h3>Akuntansi KSAP (PSAP 05, 07, 10)</h3>
-          <p>Penyusutan prospektif Bultek 18, Proyeksi 5 Tahun, Aset Hasil Inventarisasi (BAHI), Persediaan FEFO/FIFO,
-            Jurnal Koreksi Belanja Barang &rarr; Aset Tetap, dan Rekonsiliasi SIPD.</p>
-        </div>
-        <div class="card">
-          <h3>Pengamanan &amp; Penertiban Aset</h3>
-          <p>Sertifikasi Tanah BPN &amp; sengketa, KDP (PHO/FHO &rarr; KIB C/D), PSU Pengembang, Asuransi &amp; TGR
-            (SKTJM), Rumah Dinas (SIP &amp; deteksi pensiun), serta Indeks Kepatuhan OPD 0&ndash;100.</p>
-        </div>
-        <div class="card">
-          <h3>Pelaporan Eksekutif &amp; Lapangan</h3>
-          <p>Ekspor Excel Multi-Sheet Native (.xlsx 8 sheet), Draf CaLK LKPD, Cetak Stiker Label QR Massal (A4 &amp;
-            Thermal 50&times;30mm), Kalkulator Sewa PAD, Peminjaman Aset Anti-Bentrok, &amp; TTE BSrE.</p>
-        </div>
-        <div class="card">
-          <h3>Kodefikasi Nasional Resmi</h3>
-          <p>Kode Barang 7-Level (Permendagri 108/2016), Kode OPD (Permendagri 77/2020) unik per Pemda, Kode Anggaran
-            SIPD 5-Level (Kepmendagri 900.1.15.5-1317/2023) + Impor CSV Queue.</p>
-        </div>
-        <div class="card">
-          <h3>Anti-Ransomware &amp; Cloudflare WAF</h3>
-          <p>Backup terjadwal AES-256-GCM + SHA-256 + Uji Restore + Sync Off-Site, Ransomware Canary per jam, Edge WAF
-            Shield, Cloudflare Origin Lock, Audit Log SHA-256, &amp; Queue Anti-Hang.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tampilan" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2>Cuplikan Antarmuka Aplikasi</h2>
-        <p>Tampilan bersih, responsif, dan ramah digunakan oleh Pengurus Barang OPD maupun Auditor.</p>
-      </div>
-      <div class="gallery">
-        <figure><img src="assets/screenshots/04_register_bmd.png" alt="Register BMD" />
-          <figcaption>Register Aset KIB A&ndash;F &amp; Filter Cepat</figcaption>
-        </figure>
-        <figure><img src="assets/screenshots/05_detail_qr_histori.png" alt="Detail Aset &amp; QR" />
-          <figcaption>Detail Aset, QR Code, Foto Lokal &amp; Histori</figcaption>
-        </figure>
-        <figure><img src="assets/screenshots/06_siklus_pengadaan.png" alt="Siklus Pengadaan" />
-          <figcaption>Pengadaan SP2D, Persetujuan &amp; Posting</figcaption>
-        </figure>
-        <figure><img src="assets/screenshots/08_users_aktivasi.png" alt="Manajemen User" />
-          <figcaption>Aktivasi User, Admin Wilayah &amp; Akses Menu</figcaption>
-        </figure>
-        <figure><img src="assets/screenshots/10_kunci_tahun.png" alt="Kunci Tahun" />
-          <figcaption>Kunci Data Tahunan (Tutup Buku LKPD)</figcaption>
-        </figure>
-        <figure><img src="assets/screenshots/12_audit_log.png" alt="Audit Log" />
-          <figcaption>Audit Log Sistem Berantai SHA-256</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="edisi" class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>1 File .exe yang Sama &mdash; Dibedakan oleh Serial Number / Kunci Lisensi</h2>
-        <p>Keduanya memakai biner dan database PostgreSQL yang sama persis. Masukkan Serial Number di
-          <code>/master/subscriptions</code> untuk langsung membuka Edisi Enterprise.
-        </p>
-      </div>
-      <div class="pricing-grid">
-        <div class="price-card">
-          <div class="price-tag">EDISI FREE — TAHUN ANGGARAN PERTAMA (1 TA)</div>
-          <div class="price-val">Rp 0 <span>/ 1 Tahun Anggaran</span></div>
-          <p class="price-sub">Otomatis aktif saat aplikasi pertama kali dijalankan &mdash; ideal untuk percontohan
-            &amp; testimoni 1 OPD selama 1 Tahun Anggaran penuh.</p>
-          <ul>
-            <li>Basis data PostgreSQL &mdash; 100% siap upgrade tanpa migrasi</li>
-            <li><strong>Maksimal 1 OPD / SKPD &mdash; Tanpa batas transaksi, aset BMD &amp; pengguna</strong></li>
-            <li>Register KIB A&ndash;F &amp; ATB, KIR Ruangan, &amp; Detail QR</li>
-            <li class="muted">Tidak bisa Ekspor &amp; Impor (CSV / Excel .xlsx / SIPD)</li>
-            <li class="muted">Tidak bisa Sinkronisasi (SIPD / Offline PWA / Off-Site)</li>
-            <li class="muted">Tanpa Backup Enkripsi AES-GCM &amp; Ransomware Canary</li>
-            <li class="muted">Tanpa TTE BSrE, Draf CaLK, Scorecard OPD &amp; Audit Room</li>
+  <main id="konten">
+    <section class="hero" id="beranda">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow"><span class="pulse-dot"></span>Rilis resmi e-BMD Enterprise v3.0</p>
+          <h1>Pengelolaan <span class="grad">Barang Milik Daerah</span> yang tertib, transparan, dan akuntabel.</h1>
+          <p class="hero-lead">
+            Satu file <strong>.exe</strong> untuk penatausahaan aset, pelaporan LKPD, Permendagri 47/2021, hingga pengawasan
+            BMD. Langsung berjalan dengan brankas <strong>SQLite terenkripsi AES-256-GCM</strong> atau terhubung ke
+            <strong>PostgreSQL Server</strong> untuk LAN dan data center.
+          </p>
+          <div class="hero-actions">
+            <a href="#unduh" class="btn btn-primary btn-lg">
+              <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+              Unduh untuk Windows
+            </a>
+            <a href="#tampilan" class="btn btn-outline-light btn-lg">
+              Lihat tampilan aplikasi
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+            </a>
+          </div>
+          <ul class="hero-trust" aria-label="Keunggulan singkat">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Windows 64-bit</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Offline-ready</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Free untuk 1 OPD</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Tanpa instalasi database</li>
           </ul>
-          <a href="#unduh" class="btn btn-outline w-full">Unduh &amp; Coba Gratis</a>
+          <div class="hero-stats">
+            <div><strong>69</strong><span>migrasi database siap</span></div>
+            <div><strong>100+</strong><span>tabel &amp; indeks</span></div>
+            <div><strong>AES-256</strong><span>brankas GCM</span></div>
+            <div><strong>1 file</strong><span>.exe untuk semua edisi</span></div>
+          </div>
         </div>
 
-        <div class="price-card featured">
-          <div class="price-tag">LISENSI ENTERPRISE (1 OPD ATAU 1 PEMDA / TAHUN ANGGARAN)</div>
-          <div class="price-val">Per Tahun Anggaran <span>/ OPD atau Pemda</span></div>
-          <p class="price-sub">Tersedia paket <strong>Lisensi 1 OPD</strong> maupun <strong>Lisensi 1 Pemda</strong> per Tahun Anggaran. Arsip Tahun Anggaran berlisensi tetap dapat dibuka lintas tahun.</p>
-          <ul>
-            <li>Fleksibel: Lisensi khusus 1 OPD/RSUD/UPTD atau seluruh OPD 1 Pemda</li>
-            <li>Aset Tetap (KIB A&ndash;F &amp; ATB) + <strong>Aplikasi Inventory Kantor &amp; ATK (SPB &amp; Kartu Stok)</strong></li>
-            <li>Penuh: Ekspor Excel Multi-Sheet (.xlsx 8 sheet), CSV UUID &amp; Impor Queue</li>
-            <li>Penuh: Sinkronisasi Webhook SIPD, Sensus Offline PWA &amp; Off-Site Sync</li>
-            <li>Backup Anti-Ransomware AES-256-GCM + Uji Restore + Ransomware Canary</li>
-            <li>TTE BSrE BSSN + Verifikasi Publik QR + Cloudflare WAF Origin Lock</li>
-            <li>Draf CaLK LKPD, Scorecard OPD 0&ndash;100, Proyeksi 5 Thn &amp; Ruang Audit ZIP</li>
-          </ul>
-          <a href="#unduh" class="btn btn-primary w-full">Unduh .exe &amp; Aktifkan Serial Number</a>
+        <div class="hero-visual">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="window">
+            <div class="window-bar">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="window-address">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+                127.0.0.1:8000/dashboard
+              </span>
+              <span class="window-mode">Desktop</span>
+            </div>
+            <img src="assets/screenshots/03_dashboard.png" width="1440" height="900"
+              alt="Dashboard e-BMD Enterprise v3.0 dengan Kartu KPI, komposisi KIB, dan Top OPD" fetchpriority="high" />
+          </div>
+          <div class="float-card float-a">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+            <span><strong>Brankas SQLite</strong>AES-256-GCM</span>
+          </div>
+          <div class="float-card float-b">
+            <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+            <span><strong>Rantai audit</strong>SHA-256 terverifikasi</span>
+          </div>
         </div>
       </div>
-      <p style="text-align:center;margin-top:20px;font-size:14px;color:#475569;">
-        <strong>Untuk kerja sama lebih lanjut, permintaan Serial Number Enterprise, maupun pendampingan implementasi
-          Pemda, silakan hubungi Developer melalui halaman repositori ini.</strong>
-      </p>
-    </div>
-  </section>
+    </section>
 
-  <section id="unduh" class="section section-dark">
-    <div class="container download-box">
-      <div>
-        <h2>Pusat Unduhan Resmi (Single-File .exe &amp; Manual A&ndash;Z)</h2>
-        <p>
-          Satu file biner Windows 64-bit (<code>aplikasi-aset-pemda.exe</code>) berisi seluruh aplikasi &amp; antarmuka
-          web tertanam di RAM (tanpa folder source code).
-          Langsung berjalan dalam Edisi Free (1 OPD) dan otomatis berubah menjadi Enterprise setelah aktivasi Serial
-          Number.
-        </p>
-        <div class="checksum">
-          <span>SHA-256 (aplikasi-aset-pemda.exe):</span>
-          <code>90AC07FB8CD0477F096C16B4F63F3BBE6D221C7116CECFAD86D3DF43999B63F3</code>
+    <div class="trust-band">
+      <div class="container">
+        <span class="trust-label">Berpedoman pada</span>
+        <div class="trust-list">
+          <span>Permendagri 19/2016 jo. 7/2024</span>
+          <span>Permendagri 108/2016</span>
+          <span>Permendagri 47/2021</span>
+          <span>KSAP PSAP 05 / 07 / 10</span>
+          <span>Kepmendagri 2025</span>
         </div>
-        <div class="quick-steps">
-          <div><strong>Langkah Cepat Menjalankan (Desktop Windows Tanpa Terminal):</strong></div>
-          <ol>
-            <li>Unduh <code>aplikasi-aset-pemda.exe</code> dan <code>eBMD-Desktop.exe</code> ke satu folder.</li>
-            <li>Klik dua kali (<em>double-click</em>) <code>eBMD-Desktop.exe</code> &mdash; Setup Wizard GUI PostgreSQL
-              &amp; ikon System Tray otomatis muncul tanpa layar CMD.</li>
-            <li>Untuk server/CLI, klik dua kali <code>setup-pemda.bat</code> (atau jalankan
-              <code>powershell -ExecutionPolicy Bypass -File .\setup-pemda.ps1</code>). Untuk Edisi Enterprise, masukkan
-              Serial Number di <code>/master/subscriptions</code>.</li>
+      </div>
+    </div>
+
+    <section class="section" id="fitur">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Fitur unggulan</p>
+          <h2 class="section-title">Satu sistem untuk <em>seluruh siklus</em> BMD.</h2>
+          <p class="section-lead">
+            Dibangun dari praktik nyata pengelolaan Barang Milik Daerah: penatausahaan, akuntansi, pelaporan, pengamanan,
+            hingga pengawasan — dalam pengalaman pengguna yang konsisten.
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card hero-feature">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span>
+            <h3 class="feature-title">Siklus BMD end-to-end dalam satu alur.</h3>
+            <p>
+              Dari RKBMD dan pengadaan SP2D hingga penggunaan, penilaian, mutasi, pemanfaatan, penghapusan, dan pemantauan.
+              Semuanya tercatat dengan gerbang persetujuan serta posting yang jelas.
+            </p>
+            <div class="flow" aria-label="Tahapan siklus BMD">
+              <span>RKBMD</span><span>Pengadaan SP2D</span><span>Register BMD</span><span>Penilaian</span><span>Mutasi</span><span>Pemanfaatan</span><span>Penghapusan</span><span>Pemantauan</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-sky"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg></span>
+            <h3 class="feature-title">Akuntansi &amp; LKPD</h3>
+            <p>Neraca 1.3/1.5, Mutasi D1–D2, Penyusutan Gabungan S1/S2, Draf CaLK, jurnal koreksi PSAP 10, dan persediaan PSAP 05.</p>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-teal"><svg class="icon" aria-hidden="true"><use href="#i-qr" /></svg></span>
+            <h3 class="feature-title">Register &amp; Kodefikasi</h3>
+            <p>KIB A–F dan ATB terpisah, kodefikasi 7 level Permendagri 108/2016, kode wilayah Kepmendagri 2025, serta kode anggaran SIPD.</p>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+            <h3 class="feature-title">Pengamanan Aset</h3>
+            <p>Sertifikasi tanah &amp; sengketa BPN, KDP, PSU pengembang, asuransi &amp; TGR, rumah dinas, hingga indeks kepatuhan OPD.</p>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-violet"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span>
+            <h3 class="feature-title">Pelaporan &amp; Audit</h3>
+            <p>LHI Permendagri 47/2021, BAR dua tahap, LKPD neraca &amp; mutasi, pre-audit kualitas data, dan ruang audit ZIP satu klik.</p>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-emerald"><svg class="icon" aria-hidden="true"><use href="#i-network" /></svg></span>
+            <h3 class="feature-title">Integrasi &amp; API</h3>
+            <p>REST API v1 dengan token, webhook SIPD, impor CSV antrean, ekspor Excel multi-sheet, TTE BSrE, dan verifikasi QR.</p>
+          </article>
+
+          <article class="bento-card">
+            <span class="feature-icon tone-rose"><svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg></span>
+            <h3 class="feature-title">Antarmuka Modern</h3>
+            <p>Command palette Ctrl+K, filter Tahun Anggaran, mode gelap, notifikasi toast, dan tabel data yang konsisten.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="tampilan">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Antarmuka aplikasi</p>
+          <h2 class="section-title">Serius untuk pekerjaan, <em>nyaman</em> untuk dipakai.</h2>
+          <p class="section-lead">
+            Kami merancang ulang antarmuka e-BMD dengan pendekatan design system: navigasi jelas, angka mudah dibaca, dan
+            konsisten di mode terang maupun gelap.
+          </p>
+        </div>
+
+        <div class="showcase">
+          <div class="showcase-shot">
+            <img src="assets/screenshots/04_register_bmd.png" width="1440" height="900" loading="lazy"
+              alt="Halaman Register BMD dengan filter multi-dimensi, badge kondisi, dan tabel aset" />
+          </div>
+          <div class="showcase-copy">
+            <p class="eyebrow">Register BMD</p>
+            <h3>Cari, saring, dan buka aset dalam hitungan detik.</h3>
+            <p class="showcase-text">
+              Halaman register aset kini punya filter multi-dimensi, chip filter aktif, header tabel lengket, serta badge
+              kondisi yang langsung terbaca.
+            </p>
+            <ul class="check-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Saring berdasarkan KIB, kondisi, status penggunaan, dan OPD.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Badge kondisi Baik / Rusak Ringan / Rusak Berat dengan ikon.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Pencarian cepat Ctrl+K untuk menu dan aset, akses detail QR serta riwayat.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Angka tabular, pagination informatif, dan empty state yang memandu.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot">
+            <img src="assets/screenshots/05_detail_qr_histori.png" width="1440" height="900" loading="lazy"
+              alt="Halaman detail aset dengan QR code, foto, dan riwayat" />
+            <figcaption>Detail Aset, QR &amp; Histori <span>Register</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/06_siklus_pengadaan.png" width="1440" height="900" loading="lazy"
+              alt="Halaman siklus pengadaan dan persetujuan transaksi" />
+            <figcaption>Pengadaan &amp; Persetujuan <span>Siklus</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/08_users_aktivasi.png" width="1440" height="900" loading="lazy"
+              alt="Halaman manajemen pengguna, role, dan penugasan OPD" />
+            <figcaption>Pengguna, Role &amp; OPD <span>Keamanan</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/10_kunci_tahun.png" width="1440" height="900" loading="lazy"
+              alt="Halaman kunci data tahun anggaran untuk tutup buku LKPD" />
+            <figcaption>Kunci Tahun Anggaran <span>LKPD</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/12_audit_log.png" width="1440" height="900" loading="lazy"
+              alt="Halaman audit log berantai SHA-256" />
+            <figcaption>Audit Log Berantai <span>Pengawasan</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/07_profil_pemda.png" width="1440" height="900" loading="lazy"
+              alt="Halaman profil dan nomenklatur pemerintah daerah" />
+            <figcaption>Profil &amp; Nomenklatur Pemda <span>Master</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section security" id="keamanan">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Keamanan berlapis</p>
+          <h2 class="section-title">Untuk data yang <em>sensitif</em> dan lingkungan yang menuntut akuntabilitas.</h2>
+          <p class="section-lead">
+            Dari brankas terenkripsi di komputer lokal hingga kontrol akses tingkat instansi, keamanan menjadi bagian inti
+            dari e-BMD — bukan tambahan belakangan.
+          </p>
+        </div>
+
+        <div class="security-grid">
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg></span>
+            <h3>Brankas SQLite AES-256-GCM</h3>
+            <p>Mode desktop default: database dienkripsi dalam vault. Kunci dapat dibuat otomatis atau diturunkan dari passphrase yang Anda tetapkan.</p>
+          </article>
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-database" /></svg></span>
+            <h3>Backup harian 7 hari</h3>
+            <p>Setiap penguncian vault menyimpan salinan terenkripsi harian. Tujuh hari terakhir tersedia dan dapat dipulihkan dari wizard.</p>
+          </article>
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+            <h3>Audit log tamper-evident</h3>
+            <p>Entri audit dirangkai dengan hash SHA-256. Integritasnya dapat diverifikasi kapan saja melalui Security Center.</p>
+          </article>
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-key" /></svg></span>
+            <h3>Kontrol akses berlapis</h3>
+            <p>Maker–checker anti self-approval, kebijakan perangkat, IP allowlist, jam operasional, 2FA, dan riwayat kata sandi.</p>
+          </article>
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge" /></svg></span>
+            <h3>Offline-ready &amp; mandiri</h3>
+            <p>Antarmuka, font, dan aset tertanam langsung di dalam .exe. Tidak ada ketergantungan CDN untuk fungsi inti aplikasi.</p>
+          </article>
+          <article class="sec-card">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-network" /></svg></span>
+            <h3>SQLite atau PostgreSQL</h3>
+            <p>Gunakan brankas lokal untuk satu komputer, atau PostgreSQL Server untuk pemakaian bersama di LAN dan data center.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="edisi">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Edisi &amp; lisensi</p>
+          <h2 class="section-title">Satu biner .exe, <em>dua edisi.</em></h2>
+          <p class="section-lead">
+            Edisi Gratis dan Berlisensi memakai file eksekutable yang sama. Perbedaannya ditentukan oleh Serial Number
+            Ed25519 berbasis Tahun Anggaran, dapat diaktifkan kapan saja tanpa instalasi ulang.
+          </p>
+        </div>
+
+        <div class="pricing">
+          <article class="price-card">
+            <p class="plan-name">Edisi Free &mdash; Tahun Anggaran pertama</p>
+            <p class="plan-price">Rp 0 <span>/ 1 Tahun Anggaran</span></p>
+            <p class="plan-desc">Otomatis aktif saat aplikasi pertama kali dijalankan. Ideal untuk percontohan satu OPD selama satu Tahun Anggaran penuh.</p>
+            <ul class="plan-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>1 OPD / SKPD, Tahun Anggaran pertama</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Pengguna, aset, dan transaksi <strong>tanpa batas</strong></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>SQLite terenkripsi AES-256-GCM atau PostgreSQL Server</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Pelaporan LKPD &amp; Permendagri 47/2021 lengkap: Neraca, Mutasi, BI, Kondisi, BAR, LHI</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Inventory Kantor &amp; ATK aktif penuh: kartu stok, low-stock alert, SPB</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>REST API v1 untuk integrasi mobile, desktop, dan SPA</li>
+            </ul>
+            <a href="#unduh" class="btn btn-outline btn-block">Unduh &amp; coba gratis</a>
+          </article>
+
+          <article class="price-card featured">
+            <span class="ribbon">Untuk Pemda</span>
+            <p class="plan-name">Lisensi Enterprise &mdash; 1 OPD atau 1 Pemda</p>
+            <p class="plan-price">Per Tahun Anggaran <span>/ OPD atau Pemda</span></p>
+            <p class="plan-desc">Tersedia paket Lisensi 1 OPD maupun 1 Pemda per Tahun Anggaran. Arsip Tahun Anggaran berlisensi tetap dapat dibuka lintas tahun.</p>
+            <ul class="plan-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Seluruh OPD dalam 1 Pemda, atau lisensi khusus 1 OPD/UPTD</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Tanpa batas pengguna, aset &amp; transaksi sesuai Tahun Anggaran Lisensi</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>SQLite Terenkripsi / PostgreSQL Server multi-OPD</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Pelaporan LKPD lengkap + konsolidasi multi-OPD &amp; ekspor massal</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Inventory aktif penuh lintas OPD</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Webhook SIPD &amp; sinkronisasi off-site</li>
+            </ul>
+            <a href="#unduh" class="btn btn-primary btn-block">Unduh .exe &amp; aktivasi Serial Number</a>
+          </article>
+        </div>
+        <p class="pricing-note">
+          Untuk permintaan Serial Number Enterprise, kerja sama implementasi, atau pendampingan Pemda, silakan hubungi
+          pengembang melalui <a href="https://github.com/rioda78/ebmd-pemda-web">repositori resmi</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section download" id="unduh">
+      <div class="container download-grid">
+        <div class="download-copy">
+          <p class="eyebrow">Pusat unduhan resmi</p>
+          <h2 class="section-title">Siap dipasang di komputer <em>Windows</em> Anda.</h2>
+          <p class="section-lead">
+            Satu biner Windows 64-bit berisi seluruh aplikasi dan antarmukanya. Tanpa folder source code, tanpa CDN, dan
+            tanpa kewajiban memasang database server.
+          </p>
+
+          <ol class="steps">
+            <li>
+              <strong>Unduh dua file ke folder yang sama</strong>
+              <p><code>aplikasi-aset-pemda.exe</code> (mesin aplikasi) dan <code>eBMD-Desktop.exe</code> (peluncur desktop + brankas).</p>
+            </li>
+            <li>
+              <strong>Klik dua kali <code>eBMD-Desktop.exe</code></strong>
+              <p>Di wizard, pilih <strong>SQLite Terenkripsi (Disarankan)</strong> lalu <strong>Simpan &amp; Jalankan e-BMD</strong>. Ikon system tray muncul tanpa layar CMD.</p>
+            </li>
+            <li>
+              <strong>Buat akun administrator pertama</strong>
+              <p>Buka <code>http://127.0.0.1:8000</code> dan pilih <strong>Daftar</strong> (<code>/register</code>). Tidak ada kata sandi bawaan yang ditanam di aplikasi.</p>
+            </li>
+            <li>
+              <strong>Butuh mode server atau PostgreSQL LAN?</strong>
+              <p>Jalankan <code>setup-pemda.bat</code>, lalu pilih opsi PostgreSQL Server di wizard. Tersedia juga skrip <code>setup-pemda.ps1</code> untuk konfigurasi lanjutan.</p>
+            </li>
           </ol>
         </div>
-      </div>
-      <div class="download-actions">
-        <a href="releases/aplikasi-aset-pemda.exe" class="btn btn-primary btn-lg w-full" download>
-          Unduh aplikasi-aset-pemda.exe (v3.0 &bull; ~60 MB)
-        </a>
-        <a href="releases/eBMD-Desktop.exe" class="btn btn-outline-light w-full" download>
-          Unduh eBMD-Desktop.exe (Native Windows Tray &bull; 9,6 MB)
-        </a>
-        <a href="releases/setup-pemda.bat" class="btn btn-outline-light w-full" download>
-          Unduh Peluncur Setup 1-Klik (setup-pemda.bat)
-        </a>
-        <a href="releases/setup-pemda.ps1" class="btn btn-outline-light w-full" download>
-          Unduh Wizard Setup Otomatis (setup-pemda.ps1)
-        </a>
-        <a href="database/ebmd_schema_postgres.sql" class="btn btn-outline-light w-full" download>
-          Unduh Skema Database PostgreSQL (.sql)
-        </a>
-        <a href="releases/aplikasi-aset-pemda.exe.sha256" class="btn btn-outline-light w-full" download>
-          Unduh File Checksum (.sha256)
-        </a>
-        <a href="docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx" class="btn btn-outline-light w-full" download>
-          Unduh Buku Panduan Lengkap A&ndash;Z (.docx)
-        </a>
-      </div>
-    </div>
-  </section>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>&copy; 2026 Aplikasi Aset Pemda (e-BMD Enterprise). Hak Cipta Dilindungi &mdash; Distribusi Biner Resmi Tanpa
-        Source Code.</div>
-      <div>Siap untuk Pemerintah Provinsi, Kabupaten, dan Kota di Seluruh Indonesia.</div>
+        <aside class="manifest" aria-label="Manifest unduhan rilis v3.0">
+          <div class="manifest-head">
+            <div>
+              <span class="manifest-eyebrow">Release manifest</span>
+              <h3>e-BMD Enterprise v3.0</h3>
+            </div>
+            <span class="os-badge">Windows x64</span>
+          </div>
+          <div class="manifest-body">
+            <div class="file-row">
+              <span class="file-icon">EXE</span>
+              <div class="file-info">
+                <div class="file-name">aplikasi-aset-pemda.exe</div>
+                <div class="file-meta">Mesin aplikasi &middot; <span>69,5 MB</span> &middot; 26 Desember 2026</div>
+              </div>
+              <a href="releases/aplikasi-aset-pemda.exe" class="btn btn-primary btn-sm" download>
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                Unduh
+              </a>
+            </div>
+            <div class="hash-box">
+              <div class="hash-label">
+                <span>SHA-256 &mdash; aplikasi-aset-pemda.exe</span>
+                <button class="copy-btn" type="button" data-copy-target="shaEngine" aria-label="Salin hash SHA-256 mesin aplikasi">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg><span>Salin</span>
+                </button>
+              </div>
+              <code id="shaEngine">B235C3F5BF36E8868921A5CE50DC63048B0E0718C61F00D204013E666D9989AD</code>
+            </div>
+
+            <div class="file-row">
+              <span class="file-icon">EXE</span>
+              <div class="file-info">
+                <div class="file-name">eBMD-Desktop.exe</div>
+                <div class="file-meta">Peluncur desktop &amp; brankas &middot; <span>10,1 MB</span> &middot; 26 Desember 2026</div>
+              </div>
+              <a href="releases/eBMD-Desktop.exe" class="btn btn-outline btn-sm" download>
+                <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>
+                Unduh
+              </a>
+            </div>
+            <div class="hash-box">
+              <div class="hash-label">
+                <span>SHA-256 &mdash; eBMD-Desktop.exe</span>
+                <button class="copy-btn" type="button" data-copy-target="shaDesktop" aria-label="Salin hash SHA-256 peluncur desktop">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg><span>Salin</span>
+                </button>
+              </div>
+              <code id="shaDesktop">91F681A0BC20A16C279B1DFC24CA1D5C9625E98F17A9A844DEB20E460FE175A6</code>
+            </div>
+
+            <div class="manifest-links" aria-label="Berkas pendukung">
+              <a href="releases/setup-pemda.bat" download><svg class="icon" aria-hidden="true"><use href="#i-terminal" /></svg>setup-pemda.bat</a>
+              <a href="releases/setup-pemda.ps1" download><svg class="icon" aria-hidden="true"><use href="#i-terminal" /></svg>setup-pemda.ps1</a>
+              <a href="database/ebmd_schema_postgres.sql" download><svg class="icon" aria-hidden="true"><use href="#i-database" /></svg>Skema PostgreSQL (.sql)</a>
+              <a href="docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx" download><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Panduan A–Z (.docx)</a>
+              <a href="releases/aplikasi-aset-pemda.exe.sha256" download><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Checksum engine</a>
+              <a href="releases/eBMD-Desktop.exe.sha256" download><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Checksum launcher</a>
+            </div>
+            <p class="manifest-foot">
+              Verifikasi unduhan di PowerShell:
+              <code>Get-FileHash .\aplikasi-aset-pemda.exe -Algorithm SHA256</code>. Nilainya harus sama persis dengan
+              SHA-256 di atas.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="faq">
+      <div class="container faq-grid">
+        <div>
+          <p class="eyebrow">Pertanyaan umum</p>
+          <h2 class="section-title">Hal yang sering <em>ditanyakan.</em></h2>
+          <p class="section-lead">Belum menemukan jawabannya? Baca panduan lengkap atau hubungi pengembang melalui repositori.</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Apakah wajib memasang PostgreSQL?</summary>
+            <p>Tidak. eBMD-Desktop.exe kini memakai SQLite terenkripsi AES-256-GCM sebagai mode default sehingga langsung berjalan tanpa server database. PostgreSQL Server tetap didukung untuk pemakaian bersama di LAN atau data center.</p>
+          </details>
+          <details>
+            <summary>Apakah aplikasi bisa dipakai tanpa internet?</summary>
+            <p>Bisa. Antarmuka, font, dan aset tertanam di dalam biner. Fitur yang memang memanggil layanan eksternal — misalnya gateway WhatsApp/SMS, TTE BSrE, atau sinkronisasi — tetap memerlukan koneksi.</p>
+          </details>
+          <details>
+            <summary>Apa perbedaan Edisi Free dan Enterprise?</summary>
+            <p>Biner yang sama. Edisi Free aktif untuk 1 OPD pada Tahun Anggaran pertama. Enterprise dibuka dengan Serial Number untuk cakupan 1 OPD atau 1 Pemda per Tahun Anggaran; arsip Tahun Anggaran berlisensi tetap dapat dibuka lintas tahun.</p>
+          </details>
+          <details>
+            <summary>Bagaimana data aset diamankan?</summary>
+            <p>Brankas SQLite AES-256-GCM, backup harian terenkripsi dengan rotasi 7 hari, audit log berantai SHA-256, kontrol perangkat, 2FA, serta isolasi data multi-tenant per Pemda.</p>
+          </details>
+          <details>
+            <summary>Bagaimana cara memverifikasi file unduhan?</summary>
+            <p>Buka PowerShell di folder unduhan, lalu jalankan <code>Get-FileHash .\aplikasi-aset-pemda.exe -Algorithm SHA256</code>. Nilai yang tampil harus sama persis dengan SHA-256 pada manifest di atas.</p>
+          </details>
+          <details>
+            <summary>Apakah data Tahun Anggaran sebelumnya tetap bisa dibuka?</summary>
+            <p>Ya. Arsip Tahun Anggaran sebelumnya tetap dapat dibuka lintas tahun. Lisensi Enterprise berbasis Tahun Anggaran memungkinkan Anda mengarsipkan data lama tanpa mengunduh ulang aplikasi.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-mark small"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+          <div>
+            <strong>Aplikasi Aset Pemda</strong>
+            <span>e-BMD Enterprise v3.0 &mdash; Platform pengelolaan Barang Milik Daerah.</span>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="Tautan footer">
+          <a href="#fitur">Fitur</a>
+          <a href="#tampilan">Tampilan</a>
+          <a href="#keamanan">Keamanan</a>
+          <a href="#edisi">Edisi</a>
+          <a href="#faq">FAQ</a>
+          <a href="#unduh">Unduh</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Aplikasi Aset Pemda (e-BMD Enterprise). Hak cipta dilindungi &mdash; distribusi biner resmi.</span>
+        <span>Rilis v3.0 &middot; 26 Desember 2026 &middot; Siap untuk Pemerintah Provinsi, Kabupaten, dan Kota.</span>
+      </div>
     </div>
   </footer>
 </body>

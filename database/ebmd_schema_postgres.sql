@@ -9905,8 +9905,93 @@ ALTER TABLE ONLY public.unit_kerja
 
 
 --
+-- Name: bar_rekonsiliasi; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bar_rekonsiliasi (
+    id bigint NOT NULL,
+    pemda_id bigint,
+    skpd_id bigint DEFAULT 0 NOT NULL,
+    fiscal_year smallint NOT NULL,
+    semester smallint DEFAULT 2 NOT NULL,
+    bar_number character varying(255) NOT NULL,
+    total_bmd_acq numeric(18,2) DEFAULT 0 NOT NULL,
+    total_bmd_book numeric(18,2) DEFAULT 0 NOT NULL,
+    sipd_realisasi numeric(18,2) DEFAULT 0 NOT NULL,
+    bmd_tahun_ini numeric(18,2) DEFAULT 0 NOT NULL,
+    selisih numeric(18,2) DEFAULT 0 NOT NULL,
+    status character varying(255) DEFAULT 'diajukan_opd'::character varying NOT NULL,
+    submitted_by bigint,
+    submitted_by_name character varying(255),
+    submitted_at timestamp(6) without time zone,
+    approved_by bigint,
+    approved_by_name character varying(255),
+    approved_at timestamp(6) without time zone,
+    notes text,
+    verification_hash character varying(255),
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: bar_rekonsiliasi_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.bar_rekonsiliasi_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: bar_rekonsiliasi_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.bar_rekonsiliasi_id_seq OWNED BY public.bar_rekonsiliasi.id;
+
+
+--
+-- Name: bar_rekonsiliasi id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bar_rekonsiliasi ALTER COLUMN id SET DEFAULT nextval('public.bar_rekonsiliasi_id_seq'::regclass);
+
+
+--
+-- Name: bar_rekonsiliasi bar_rekonsiliasi_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bar_rekonsiliasi
+    ADD CONSTRAINT bar_rekonsiliasi_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bar_rekonsiliasi bar_rekonsiliasi_bar_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bar_rekonsiliasi
+    ADD CONSTRAINT bar_rekonsiliasi_bar_number_unique UNIQUE (bar_number);
+
+
+--
+-- Name: bar_rekonsiliasi_fiscal_year_semester_skpd_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX bar_rekonsiliasi_fiscal_year_semester_skpd_id_index ON public.bar_rekonsiliasi USING btree (fiscal_year, semester, skpd_id);
+
+
+--
+-- Name: bar_rekonsiliasi_pemda_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX bar_rekonsiliasi_pemda_id_status_index ON public.bar_rekonsiliasi USING btree (pemda_id, status);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 \unrestrict NXQLgrC5bO0aU3Dpi4Ws2Pc2xioNK31fIkap1oL0WMmAN61S1Mbhq8A7gBoH2Wv
-

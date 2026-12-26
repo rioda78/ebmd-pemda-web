@@ -2,5 +2,6 @@
 *.env
 releases/.env
 releases/storage/
+releases/data/
 *.log
 *.bak

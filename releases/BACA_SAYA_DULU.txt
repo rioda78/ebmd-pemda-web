@@ -27,7 +27,7 @@ CARA PALING MUDAH (DISARANKAN — 1 KLIK + VAULT ENKRIPSI AES-256):
 
 CARA ALTERNATIF (MODE SERVER / KONSOLE):
 --------------------------------------------------------------------------
-- Klik dua kali: JALANKAN_SETUP_PEMDA.bat
+- Klik dua kali: setup-pemda.bat
   (Mendukung SQLite Standalone maupun PostgreSQL Server LAN/Data Center)
 
 MEMBUAT AKUN ADMIN PERTAMA:
