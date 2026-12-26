@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bzgPzdTsHf1zPy5XncGPcHFCmK2PrBnqQPPmtfEeXJ5kJLj2L9wFidFEb5K3zDO
+\restrict OvMWejesBjA6ARtICu1aSzhWqDK8gCPpZrvNIfm1XagYsovfdoQDnVEdkZou6YX
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4042,6 +4042,50 @@ ALTER SEQUENCE public.tgr_bmd_id_seq OWNED BY public.tgr_bmd.id;
 
 
 --
+-- Name: tiket_bantuan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tiket_bantuan (
+    id bigint NOT NULL,
+    pemda_id bigint,
+    skpd_id bigint,
+    user_id bigint NOT NULL,
+    ticket_number character varying(255) NOT NULL,
+    category character varying(255) DEFAULT 'error_bug'::character varying NOT NULL,
+    priority character varying(255) DEFAULT 'normal'::character varying NOT NULL,
+    subject character varying(255) NOT NULL,
+    description text NOT NULL,
+    page_url character varying(255),
+    error_detail text,
+    status character varying(255) DEFAULT 'open'::character varying NOT NULL,
+    admin_response text,
+    resolved_by bigint,
+    resolved_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: tiket_bantuan_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.tiket_bantuan_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: tiket_bantuan_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.tiket_bantuan_id_seq OWNED BY public.tiket_bantuan.id;
+
+
+--
 -- Name: two_factor_challenges_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -4893,6 +4937,13 @@ ALTER TABLE ONLY public.temuan_sensus ALTER COLUMN id SET DEFAULT nextval('publi
 --
 
 ALTER TABLE ONLY public.tgr_bmd ALTER COLUMN id SET DEFAULT nextval('public.tgr_bmd_id_seq'::regclass);
+
+
+--
+-- Name: tiket_bantuan id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan ALTER COLUMN id SET DEFAULT nextval('public.tiket_bantuan_id_seq'::regclass);
 
 
 --
@@ -6092,6 +6143,22 @@ ALTER TABLE ONLY public.tgr_bmd
 
 
 --
+-- Name: tiket_bantuan tiket_bantuan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT tiket_bantuan_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: tiket_bantuan tiket_bantuan_ticket_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT tiket_bantuan_ticket_number_unique UNIQUE (ticket_number);
+
+
+--
 -- Name: tantangan_2fa two_factor_challenges_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7159,6 +7226,13 @@ CREATE INDEX idx_sp2d_pengadaan_pemda_tgl ON public.sp2d_pengadaan USING btree (
 
 
 --
+-- Name: idx_tiket_bantuan_tenant_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_tiket_bantuan_tenant_created ON public.tiket_bantuan USING btree (pemda_id, status, created_at DESC);
+
+
+--
 -- Name: idx_transfers_pending_posting; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7730,6 +7804,20 @@ CREATE INDEX sp2d_pengadaan_procurement_id_no_sp2d_index ON public.sp2d_pengadaa
 --
 
 CREATE INDEX tgr_bmd_pemda_id_status_index ON public.tgr_bmd USING btree (pemda_id, status);
+
+
+--
+-- Name: tiket_bantuan_pemda_id_status_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX tiket_bantuan_pemda_id_status_index ON public.tiket_bantuan USING btree (pemda_id, status);
+
+
+--
+-- Name: tiket_bantuan_user_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX tiket_bantuan_user_id_index ON public.tiket_bantuan USING btree (user_id);
 
 
 --
@@ -8792,6 +8880,38 @@ ALTER TABLE ONLY public.sp2d_pengadaan
 
 
 --
+-- Name: tiket_bantuan fk_tiket_bantuan_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT fk_tiket_bantuan_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: tiket_bantuan fk_tiket_bantuan_resolved_by; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT fk_tiket_bantuan_resolved_by FOREIGN KEY (resolved_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: tiket_bantuan fk_tiket_bantuan_skpd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT fk_tiket_bantuan_skpd FOREIGN KEY (skpd_id) REFERENCES public.opd(id) ON DELETE SET NULL;
+
+
+--
+-- Name: tiket_bantuan fk_tiket_bantuan_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tiket_bantuan
+    ADD CONSTRAINT fk_tiket_bantuan_user FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: temuan_sensus inventory_findings_approved_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9675,5 +9795,5 @@ ALTER TABLE ONLY public.unit_kerja
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bzgPzdTsHf1zPy5XncGPcHFCmK2PrBnqQPPmtfEeXJ5kJLj2L9wFidFEb5K3zDO
+\unrestrict OvMWejesBjA6ARtICu1aSzhWqDK8gCPpZrvNIfm1XagYsovfdoQDnVEdkZou6YX
 
