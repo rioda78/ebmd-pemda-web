@@ -126,7 +126,6 @@ Write-Host "==================================================================" 
 Write-Host "  APLIKASI ASET PEMDA (e-BMD) SIAP DIGUNAKAN!" -ForegroundColor Green
 Write-Host "  Alamat Lokal : http://127.0.0.1:$appPort" -ForegroundColor White
 Write-Host "  Akun Pertama : Daftar lewat menu /register saat aplikasi terbuka" -ForegroundColor White
-Write-Host "  Tips Keamanan: Untuk enkripsi vault AES-256 otomatis, gunakan eBMD-Desktop.exe" -ForegroundColor Yellow
 Write-Host "==================================================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "Membuka browser... (Jangan tutup jendela ini selama aplikasi dipakai)" -ForegroundColor Cyan
