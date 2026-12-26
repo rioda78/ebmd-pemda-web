@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Wizard Instalasi Cepat (2 Menit) Aplikasi Aset Pemda (e-BMD Enterprise v3.0)
     Menyiapkan file .env, membuat APP_KEY 256-bit acak, menjalankan migrasi PostgreSQL,

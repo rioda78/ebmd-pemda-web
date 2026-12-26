@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ibtIFfbKFcwByJPH9BBWySiLXcWDtLJcgKLOQq7JX9HEEdoY6GrEilbZCW9axR9
+\restrict bzgPzdTsHf1zPy5XncGPcHFCmK2PrBnqQPPmtfEeXJ5kJLj2L9wFidFEb5K3zDO
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -204,7 +204,17 @@ CREATE TABLE public.aset (
     photo_original_name character varying(255),
     photo_sha256 character varying(64),
     photo_mime_type character varying(80),
-    uuid character varying(36) DEFAULT (gen_random_uuid())::text CONSTRAINT assets_uuid_not_null NOT NULL
+    uuid character varying(36) DEFAULT (gen_random_uuid())::text CONSTRAINT assets_uuid_not_null NOT NULL,
+    tgl_pembukuan date,
+    kd_pemilik smallint DEFAULT 12 NOT NULL,
+    no_sp2d character varying(100),
+    nilai_sisa numeric(18,2) DEFAULT 0 NOT NULL,
+    kd_masalah smallint,
+    ket_masalah text,
+    id_pemda_simda character varying(60),
+    is_aset_lain_lain boolean DEFAULT false NOT NULL,
+    tgl_reklas_lain_lain date,
+    alasan_reklas_lain_lain text
 );
 
 
@@ -781,7 +791,8 @@ CREATE TABLE public.aturan_umur_kap (
     regulation_ref character varying(160),
     is_active boolean DEFAULT true CONSTRAINT capitalization_life_rules_is_active_not_null NOT NULL,
     created_at timestamp(6) without time zone,
-    updated_at timestamp(6) without time zone
+    updated_at timestamp(6) without time zone,
+    asset_code_prefix character varying(30)
 );
 
 
@@ -1995,7 +2006,8 @@ CREATE TABLE public.kib_c (
     dokumen_tanggal date,
     dokumen_nomor character varying(120),
     created_at timestamp(6) without time zone,
-    updated_at timestamp(6) without time zone
+    updated_at timestamp(6) without time zone,
+    tanah_asset_id bigint
 );
 
 
@@ -2036,7 +2048,8 @@ CREATE TABLE public.kib_d (
     status_tanah character varying(100),
     nomor_kode_tanah character varying(100),
     created_at timestamp(6) without time zone,
-    updated_at timestamp(6) without time zone
+    updated_at timestamp(6) without time zone,
+    tanah_asset_id bigint
 );
 
 
@@ -2928,6 +2941,38 @@ ALTER SEQUENCE public.ref_akun_id_seq OWNED BY public.ref_akun.id;
 
 
 --
+-- Name: ref_alasan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ref_alasan (
+    id bigint NOT NULL,
+    kd_alasan smallint NOT NULL,
+    ur_alasan character varying(255) NOT NULL,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: ref_alasan_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ref_alasan_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ref_alasan_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ref_alasan_id_seq OWNED BY public.ref_alasan.id;
+
+
+--
 -- Name: ref_bidang_urusan; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3113,6 +3158,38 @@ ALTER SEQUENCE public.ref_obyek_id_seq OWNED BY public.ref_obyek.id;
 
 
 --
+-- Name: ref_pemilik; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ref_pemilik (
+    id bigint NOT NULL,
+    kd_pemilik smallint NOT NULL,
+    nm_pemilik character varying(255) NOT NULL,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: ref_pemilik_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ref_pemilik_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ref_pemilik_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ref_pemilik_id_seq OWNED BY public.ref_pemilik.id;
+
+
+--
 -- Name: ref_program; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3187,6 +3264,38 @@ CREATE SEQUENCE public.ref_rinc_obyek_id_seq
 --
 
 ALTER SEQUENCE public.ref_rinc_obyek_id_seq OWNED BY public.ref_rinc_obyek.id;
+
+
+--
+-- Name: ref_riwayat; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ref_riwayat (
+    id bigint NOT NULL,
+    kd_riwayat smallint NOT NULL,
+    nm_riwayat character varying(255) NOT NULL,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: ref_riwayat_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ref_riwayat_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ref_riwayat_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ref_riwayat_id_seq OWNED BY public.ref_riwayat.id;
 
 
 --
@@ -3639,6 +3748,48 @@ ALTER SEQUENCE public.rumah_dinas_id_seq OWNED BY public.rumah_dinas.id;
 
 
 --
+-- Name: saldo_akhir_tahun; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.saldo_akhir_tahun (
+    id bigint NOT NULL,
+    pemda_id bigint,
+    skpd_id bigint NOT NULL,
+    fiscal_year smallint NOT NULL,
+    kib_type character varying(255) NOT NULL,
+    is_intracomptable boolean DEFAULT true NOT NULL,
+    is_aset_lain_lain boolean DEFAULT false NOT NULL,
+    asset_count integer DEFAULT 0 NOT NULL,
+    total_acquisition numeric(18,2) DEFAULT '0'::numeric NOT NULL,
+    total_accum_dep numeric(18,2) DEFAULT '0'::numeric NOT NULL,
+    total_book_value numeric(18,2) DEFAULT '0'::numeric NOT NULL,
+    frozen_by bigint,
+    frozen_at timestamp(6) without time zone NOT NULL,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: saldo_akhir_tahun_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.saldo_akhir_tahun_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: saldo_akhir_tahun_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.saldo_akhir_tahun_id_seq OWNED BY public.saldo_akhir_tahun.id;
+
+
+--
 -- Name: security_settings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -3792,6 +3943,44 @@ CREATE SEQUENCE public.skpds_id_seq
 --
 
 ALTER SEQUENCE public.skpds_id_seq OWNED BY public.opd.id;
+
+
+--
+-- Name: sp2d_pengadaan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sp2d_pengadaan (
+    id bigint NOT NULL,
+    pemda_id bigint,
+    procurement_id bigint NOT NULL,
+    termin_label character varying(255) DEFAULT 'Termin 1'::character varying NOT NULL,
+    no_sp2d character varying(255) NOT NULL,
+    tgl_sp2d date NOT NULL,
+    nilai_sp2d numeric(18,2) DEFAULT '0'::numeric NOT NULL,
+    jenis_belanja character varying(255) DEFAULT 'pokok'::character varying NOT NULL,
+    catatan text,
+    created_at timestamp(6) without time zone,
+    updated_at timestamp(6) without time zone
+);
+
+
+--
+-- Name: sp2d_pengadaan_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.sp2d_pengadaan_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: sp2d_pengadaan_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.sp2d_pengadaan_id_seq OWNED BY public.sp2d_pengadaan.id;
 
 
 --
@@ -4490,6 +4679,13 @@ ALTER TABLE ONLY public.ref_akun ALTER COLUMN id SET DEFAULT nextval('public.ref
 
 
 --
+-- Name: ref_alasan id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_alasan ALTER COLUMN id SET DEFAULT nextval('public.ref_alasan_id_seq'::regclass);
+
+
+--
 -- Name: ref_bidang_urusan id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4525,6 +4721,13 @@ ALTER TABLE ONLY public.ref_obyek ALTER COLUMN id SET DEFAULT nextval('public.re
 
 
 --
+-- Name: ref_pemilik id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_pemilik ALTER COLUMN id SET DEFAULT nextval('public.ref_pemilik_id_seq'::regclass);
+
+
+--
 -- Name: ref_program id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4536,6 +4739,13 @@ ALTER TABLE ONLY public.ref_program ALTER COLUMN id SET DEFAULT nextval('public.
 --
 
 ALTER TABLE ONLY public.ref_rinc_obyek ALTER COLUMN id SET DEFAULT nextval('public.ref_rinc_obyek_id_seq'::regclass);
+
+
+--
+-- Name: ref_riwayat id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_riwayat ALTER COLUMN id SET DEFAULT nextval('public.ref_riwayat_id_seq'::regclass);
 
 
 --
@@ -4616,6 +4826,13 @@ ALTER TABLE ONLY public.rumah_dinas ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: saldo_akhir_tahun id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saldo_akhir_tahun ALTER COLUMN id SET DEFAULT nextval('public.saldo_akhir_tahun_id_seq'::regclass);
+
+
+--
 -- Name: sensus_aset id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4641,6 +4858,13 @@ ALTER TABLE ONLY public.sewa_pad ALTER COLUMN id SET DEFAULT nextval('public.sew
 --
 
 ALTER TABLE ONLY public.sk_admin_wil ALTER COLUMN id SET DEFAULT nextval('public.region_admin_decrees_id_seq'::regclass);
+
+
+--
+-- Name: sp2d_pengadaan id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sp2d_pengadaan ALTER COLUMN id SET DEFAULT nextval('public.sp2d_pengadaan_id_seq'::regclass);
 
 
 --
@@ -5444,6 +5668,22 @@ ALTER TABLE ONLY public.ref_akun
 
 
 --
+-- Name: ref_alasan ref_alasan_kd_alasan_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_alasan
+    ADD CONSTRAINT ref_alasan_kd_alasan_unique UNIQUE (kd_alasan);
+
+
+--
+-- Name: ref_alasan ref_alasan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_alasan
+    ADD CONSTRAINT ref_alasan_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ref_bidang_urusan ref_bidang_urusan_kode_bidang_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5524,6 +5764,22 @@ ALTER TABLE ONLY public.ref_obyek
 
 
 --
+-- Name: ref_pemilik ref_pemilik_kd_pemilik_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_pemilik
+    ADD CONSTRAINT ref_pemilik_kd_pemilik_unique UNIQUE (kd_pemilik);
+
+
+--
+-- Name: ref_pemilik ref_pemilik_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_pemilik
+    ADD CONSTRAINT ref_pemilik_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ref_program ref_program_kode_program_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5553,6 +5809,22 @@ ALTER TABLE ONLY public.ref_rinc_obyek
 
 ALTER TABLE ONLY public.ref_rinc_obyek
     ADD CONSTRAINT ref_rinc_obyek_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ref_riwayat ref_riwayat_kd_riwayat_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_riwayat
+    ADD CONSTRAINT ref_riwayat_kd_riwayat_unique UNIQUE (kd_riwayat);
+
+
+--
+-- Name: ref_riwayat ref_riwayat_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_riwayat
+    ADD CONSTRAINT ref_riwayat_pkey PRIMARY KEY (id);
 
 
 --
@@ -5724,6 +5996,14 @@ ALTER TABLE ONLY public.rumah_dinas
 
 
 --
+-- Name: saldo_akhir_tahun saldo_akhir_tahun_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saldo_akhir_tahun
+    ADD CONSTRAINT saldo_akhir_tahun_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: pengaturan_keamanan security_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5793,6 +6073,14 @@ ALTER TABLE ONLY public.nama_opd_tahun
 
 ALTER TABLE ONLY public.opd
     ADD CONSTRAINT skpds_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sp2d_pengadaan sp2d_pengadaan_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sp2d_pengadaan
+    ADD CONSTRAINT sp2d_pengadaan_pkey PRIMARY KEY (id);
 
 
 --
@@ -5895,6 +6183,20 @@ CREATE INDEX alert_ops_is_resolved_severity_index ON public.alert_ops USING btre
 --
 
 CREATE INDEX api_tokens_pemda_id_index ON public.token_api USING btree (pemda_id);
+
+
+--
+-- Name: aset_lain_lain_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX aset_lain_lain_idx ON public.aset USING btree (pemda_id, is_aset_lain_lain);
+
+
+--
+-- Name: aset_pemda_simda_uniq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX aset_pemda_simda_uniq ON public.aset USING btree (COALESCE(pemda_id, (0)::bigint), id_pemda_simda) WHERE (id_pemda_simda IS NOT NULL);
 
 
 --
@@ -6290,6 +6592,13 @@ CREATE INDEX asuransi_bmd_pemda_id_status_index ON public.asuransi_bmd USING btr
 
 
 --
+-- Name: aturan_umur_kap_prefix_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX aturan_umur_kap_prefix_idx ON public.aturan_umur_kap USING btree (asset_code_prefix, kib_type);
+
+
+--
 -- Name: audit_logs_entity_type_entity_id_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6563,6 +6872,55 @@ CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs 
 
 
 --
+-- Name: idx_aset_classification_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_classification_id ON public.aset USING btree (classification_id);
+
+
+--
+-- Name: idx_aset_code_prefix; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_code_prefix ON public.aset USING btree (pemda_id, asset_code varchar_pattern_ops);
+
+
+--
+-- Name: idx_aset_no_sp2d; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_no_sp2d ON public.aset USING btree (no_sp2d) WHERE (no_sp2d IS NOT NULL);
+
+
+--
+-- Name: idx_aset_tenant_kib_intra_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_tenant_kib_intra_active ON public.aset USING btree (pemda_id, kib_type, is_intracomptable) WHERE (is_aset_lain_lain = false);
+
+
+--
+-- Name: idx_aset_tenant_skpd_kib_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_tenant_skpd_kib_year ON public.aset USING btree (pemda_id, skpd_id, kib_type, acquisition_year);
+
+
+--
+-- Name: idx_aset_tenant_skpd_room; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_tenant_skpd_room ON public.aset USING btree (pemda_id, skpd_id, room_id) WHERE (room_id IS NOT NULL);
+
+
+--
+-- Name: idx_aset_wilayah; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_aset_wilayah ON public.aset USING btree (province_id, regency_id, district_id, village_id);
+
+
+--
 -- Name: idx_assets_active_condition; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6598,6 +6956,13 @@ CREATE UNIQUE INDEX idx_assets_uuid ON public.aset USING btree (uuid);
 
 
 --
+-- Name: idx_backup_db_status_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_backup_db_status_created ON public.backup_db USING btree (status, created_at DESC);
+
+
+--
 -- Name: idx_bmd_opd_kib_summaries_pk; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6612,10 +6977,52 @@ CREATE INDEX idx_destructions_pending_posting ON public.pemusnahan USING btree (
 
 
 --
+-- Name: idx_dokumen_tte_source; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_dokumen_tte_source ON public.dokumen_tte USING btree (source_type, source_id);
+
+
+--
+-- Name: idx_jurnal_koreksi_tenant_skpd_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_jurnal_koreksi_tenant_skpd_year ON public.jurnal_koreksi USING btree (pemda_id, skpd_id, tahun_perolehan, status);
+
+
+--
+-- Name: idx_kib_a_sertifikat; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_kib_a_sertifikat ON public.kib_a USING btree (nomor_sertifikat) WHERE (nomor_sertifikat IS NOT NULL);
+
+
+--
+-- Name: idx_log_audit_tenant_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_log_audit_tenant_created ON public.log_audit USING btree (pemda_id, created_at DESC);
+
+
+--
 -- Name: idx_official_letters_uuid; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX idx_official_letters_uuid ON public.surat_bmd USING btree (uuid);
+
+
+--
+-- Name: idx_opd_pemda_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_opd_pemda_active ON public.opd USING btree (pemda_id, is_active);
+
+
+--
+-- Name: idx_opd_urusan_bidang; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_opd_urusan_bidang ON public.opd USING btree (urusan_id, bidang_urusan_id);
 
 
 --
@@ -6626,10 +7033,73 @@ CREATE UNIQUE INDEX idx_pemda_profiles_uuid ON public.profil_pemda USING btree (
 
 
 --
+-- Name: idx_pengadaan_sub_kegiatan_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_pengadaan_sub_kegiatan_id ON public.pengadaan USING btree (sub_kegiatan_id) WHERE (sub_kegiatan_id IS NOT NULL);
+
+
+--
+-- Name: idx_pengadaan_tenant_skpd_year_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_pengadaan_tenant_skpd_year_status ON public.pengadaan USING btree (pemda_id, skpd_id, fiscal_year, posting_status);
+
+
+--
+-- Name: idx_penyusutan_tenant_year_sem_skpd; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_penyusutan_tenant_year_sem_skpd ON public.penyusutan USING btree (pemda_id, fiscal_year, semester, skpd_id);
+
+
+--
+-- Name: idx_pinjam_aset_overlap_active; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_pinjam_aset_overlap_active ON public.pinjam_aset USING btree (asset_id, tgl_mulai, tgl_selesai) WHERE ((status)::text = ANY ((ARRAY['pending'::character varying, 'disetujui'::character varying, 'dipinjam'::character varying])::text[]));
+
+
+--
 -- Name: idx_procurements_pending_posting; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_procurements_pending_posting ON public.pengadaan USING btree (skpd_id, fiscal_year) WHERE ((posting_status)::text <> 'posted'::text);
+
+
+--
+-- Name: idx_ref_bidang_urusan_urusan_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ref_bidang_urusan_urusan_id ON public.ref_bidang_urusan USING btree (urusan_id);
+
+
+--
+-- Name: idx_ref_kegiatan_program_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ref_kegiatan_program_id ON public.ref_kegiatan USING btree (program_id);
+
+
+--
+-- Name: idx_ref_program_bidang_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ref_program_bidang_id ON public.ref_program USING btree (bidang_urusan_id);
+
+
+--
+-- Name: idx_ref_sub_kegiatan_kegiatan_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ref_sub_kegiatan_kegiatan_id ON public.ref_sub_kegiatan USING btree (kegiatan_id);
+
+
+--
+-- Name: idx_riwayat_aset_tenant_asset_time; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_riwayat_aset_tenant_asset_time ON public.riwayat_aset USING btree (pemda_id, asset_id, occurred_at DESC);
 
 
 --
@@ -6640,6 +7110,20 @@ CREATE INDEX idx_rkbmd_pending_posting ON public.rkbmd USING btree (skpd_id, fis
 
 
 --
+-- Name: idx_rkbmd_sub_kegiatan_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_rkbmd_sub_kegiatan_id ON public.rkbmd USING btree (sub_kegiatan_id) WHERE (sub_kegiatan_id IS NOT NULL);
+
+
+--
+-- Name: idx_rkbmd_tenant_skpd_year_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_rkbmd_tenant_skpd_year_status ON public.rkbmd USING btree (pemda_id, skpd_id, fiscal_year, posting_status);
+
+
+--
 -- Name: idx_rooms_uuid; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6647,10 +7131,31 @@ CREATE UNIQUE INDEX idx_rooms_uuid ON public.ruangan USING btree (uuid);
 
 
 --
+-- Name: idx_saldo_akhir_tenant_year_skpd_kib; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_saldo_akhir_tenant_year_skpd_kib ON public.saldo_akhir_tahun USING btree (pemda_id, fiscal_year, skpd_id, kib_type);
+
+
+--
+-- Name: idx_sewa_pad_asset_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_sewa_pad_asset_status ON public.sewa_pad USING btree (asset_id, status_setor_pad);
+
+
+--
 -- Name: idx_skpds_uuid; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX idx_skpds_uuid ON public.opd USING btree (uuid);
+
+
+--
+-- Name: idx_sp2d_pengadaan_pemda_tgl; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_sp2d_pengadaan_pemda_tgl ON public.sp2d_pengadaan USING btree (pemda_id, tgl_sp2d);
 
 
 --
@@ -6752,10 +7257,24 @@ CREATE INDEX kib_c_gedung_bangunan_tahun_perolehan_index ON public.kib_c USING b
 
 
 --
+-- Name: kib_c_tanah_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX kib_c_tanah_idx ON public.kib_c USING btree (tanah_asset_id);
+
+
+--
 -- Name: kib_d_jalan_irigasi_jaringan_tahun_perolehan_index; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX kib_d_jalan_irigasi_jaringan_tahun_perolehan_index ON public.kib_d USING btree (tahun_perolehan);
+
+
+--
+-- Name: kib_d_tanah_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX kib_d_tanah_idx ON public.kib_d USING btree (tanah_asset_id);
 
 
 --
@@ -7109,6 +7628,13 @@ CREATE INDEX rumah_dinas_status_pegawai_index ON public.rumah_dinas USING btree 
 
 
 --
+-- Name: saldo_akhir_tahun_fiscal_year_pemda_id_skpd_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX saldo_akhir_tahun_fiscal_year_pemda_id_skpd_id_index ON public.saldo_akhir_tahun USING btree (fiscal_year, pemda_id, skpd_id);
+
+
+--
 -- Name: sessions_last_activity_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7190,6 +7716,13 @@ CREATE INDEX skpds_name_index ON public.opd USING btree (name);
 --
 
 CREATE INDEX skpds_pemda_id_index ON public.opd USING btree (pemda_id);
+
+
+--
+-- Name: sp2d_pengadaan_procurement_id_no_sp2d_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sp2d_pengadaan_procurement_id_no_sp2d_index ON public.sp2d_pengadaan USING btree (procurement_id, no_sp2d);
 
 
 --
@@ -8056,6 +8589,206 @@ ALTER TABLE ONLY public.verifikasi_dok
 
 ALTER TABLE ONLY public.verifikasi_dok
     ADD CONSTRAINT document_verifications_pemda_id_foreign FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: backup_db fk_backup_db_created_by; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.backup_db
+    ADD CONSTRAINT fk_backup_db_created_by FOREIGN KEY (created_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: dokumen_tte fk_dokumen_tte_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dokumen_tte
+    ADD CONSTRAINT fk_dokumen_tte_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: dokumen_tte fk_dokumen_tte_signed_by; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dokumen_tte
+    ADD CONSTRAINT fk_dokumen_tte_signed_by FOREIGN KEY (signed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: kib_c fk_kib_c_tanah_asset; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kib_c
+    ADD CONSTRAINT fk_kib_c_tanah_asset FOREIGN KEY (tanah_asset_id) REFERENCES public.aset(id) ON DELETE SET NULL;
+
+
+--
+-- Name: kib_d fk_kib_d_tanah_asset; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kib_d
+    ADD CONSTRAINT fk_kib_d_tanah_asset FOREIGN KEY (tanah_asset_id) REFERENCES public.aset(id) ON DELETE SET NULL;
+
+
+--
+-- Name: opd fk_opd_bidang_urusan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.opd
+    ADD CONSTRAINT fk_opd_bidang_urusan FOREIGN KEY (bidang_urusan_id) REFERENCES public.ref_bidang_urusan(id) ON DELETE SET NULL;
+
+
+--
+-- Name: opd fk_opd_urusan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.opd
+    ADD CONSTRAINT fk_opd_urusan FOREIGN KEY (urusan_id) REFERENCES public.ref_urusan(id) ON DELETE SET NULL;
+
+
+--
+-- Name: pengadaan fk_pengadaan_sub_kegiatan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pengadaan
+    ADD CONSTRAINT fk_pengadaan_sub_kegiatan FOREIGN KEY (sub_kegiatan_id) REFERENCES public.ref_sub_kegiatan(id) ON DELETE SET NULL;
+
+
+--
+-- Name: pengaturan_ops fk_pengaturan_ops_updated_by; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pengaturan_ops
+    ADD CONSTRAINT fk_pengaturan_ops_updated_by FOREIGN KEY (updated_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: pinjam_aset fk_pinjam_aset_approved_by; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pinjam_aset
+    ADD CONSTRAINT fk_pinjam_aset_approved_by FOREIGN KEY (approved_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: pinjam_aset fk_pinjam_aset_asset; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pinjam_aset
+    ADD CONSTRAINT fk_pinjam_aset_asset FOREIGN KEY (asset_id) REFERENCES public.aset(id) ON DELETE CASCADE;
+
+
+--
+-- Name: pinjam_aset fk_pinjam_aset_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pinjam_aset
+    ADD CONSTRAINT fk_pinjam_aset_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: pinjam_aset fk_pinjam_aset_skpd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pinjam_aset
+    ADD CONSTRAINT fk_pinjam_aset_skpd FOREIGN KEY (skpd_id) REFERENCES public.opd(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: ref_bidang_urusan fk_ref_bidang_urusan_urusan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_bidang_urusan
+    ADD CONSTRAINT fk_ref_bidang_urusan_urusan FOREIGN KEY (urusan_id) REFERENCES public.ref_urusan(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ref_kegiatan fk_ref_kegiatan_program; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_kegiatan
+    ADD CONSTRAINT fk_ref_kegiatan_program FOREIGN KEY (program_id) REFERENCES public.ref_program(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ref_program fk_ref_program_bidang_urusan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_program
+    ADD CONSTRAINT fk_ref_program_bidang_urusan FOREIGN KEY (bidang_urusan_id) REFERENCES public.ref_bidang_urusan(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ref_sub_kegiatan fk_ref_sub_kegiatan_kegiatan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ref_sub_kegiatan
+    ADD CONSTRAINT fk_ref_sub_kegiatan_kegiatan FOREIGN KEY (kegiatan_id) REFERENCES public.ref_kegiatan(id) ON DELETE CASCADE;
+
+
+--
+-- Name: rkbmd fk_rkbmd_sub_kegiatan; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rkbmd
+    ADD CONSTRAINT fk_rkbmd_sub_kegiatan FOREIGN KEY (sub_kegiatan_id) REFERENCES public.ref_sub_kegiatan(id) ON DELETE SET NULL;
+
+
+--
+-- Name: saldo_akhir_tahun fk_saldo_akhir_tahun_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saldo_akhir_tahun
+    ADD CONSTRAINT fk_saldo_akhir_tahun_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: saldo_akhir_tahun fk_saldo_akhir_tahun_skpd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.saldo_akhir_tahun
+    ADD CONSTRAINT fk_saldo_akhir_tahun_skpd FOREIGN KEY (skpd_id) REFERENCES public.opd(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sewa_pad fk_sewa_pad_asset; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sewa_pad
+    ADD CONSTRAINT fk_sewa_pad_asset FOREIGN KEY (asset_id) REFERENCES public.aset(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sewa_pad fk_sewa_pad_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sewa_pad
+    ADD CONSTRAINT fk_sewa_pad_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: sewa_pad fk_sewa_pad_skpd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sewa_pad
+    ADD CONSTRAINT fk_sewa_pad_skpd FOREIGN KEY (skpd_id) REFERENCES public.opd(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: sp2d_pengadaan fk_sp2d_pengadaan_pemda; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sp2d_pengadaan
+    ADD CONSTRAINT fk_sp2d_pengadaan_pemda FOREIGN KEY (pemda_id) REFERENCES public.profil_pemda(id) ON DELETE SET NULL;
+
+
+--
+-- Name: sp2d_pengadaan fk_sp2d_pengadaan_procurement; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sp2d_pengadaan
+    ADD CONSTRAINT fk_sp2d_pengadaan_procurement FOREIGN KEY (procurement_id) REFERENCES public.pengadaan(id) ON DELETE CASCADE;
 
 
 --
@@ -8942,5 +9675,5 @@ ALTER TABLE ONLY public.unit_kerja
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ibtIFfbKFcwByJPH9BBWySiLXcWDtLJcgKLOQq7JX9HEEdoY6GrEilbZCW9axR9
+\unrestrict bzgPzdTsHf1zPy5XncGPcHFCmK2PrBnqQPPmtfEeXJ5kJLj2L9wFidFEb5K3zDO
 
