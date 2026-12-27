@@ -11,14 +11,13 @@ CARA PALING MUDAH (DISARANKAN — 1 KLIK + VAULT ENKRIPSI AES-256):
 
 2. Klik dua kali (double-click) file: eBMD-Desktop.exe
 
-3. Saat pertama kali dijalankan, jendela Setup akan muncul otomatis:
-   - Pilih "SQLite Terenkripsi (Disarankan)" -> langsung jalan TANPA
-     menginstal PostgreSQL atau server database apa pun!
-   - (Opsional) Masukkan Password Kunci Database, atau kosongkan agar
-     aplikasi membuat kunci AES-256 otomatis.
-   - Klik "Simpan & Jalankan e-BMD".
-   - Aplikasi akan membuka jendela desktop (Edge/Chrome App Mode) dan
-     membuat ikon di pojok kanan bawah (System Tray).
+3. Pada buka pertama, peluncur OTOMATIS menyiapkan konfigurasi SQLite
+   terenkripsi lokal (APP_KEY + vault key), menjalankan migrasi, dan seed
+   referensi. Anda TIDAK perlu menjalankan setup-pemda.bat maupun mengisi
+   wizard. Pengaturan tersimpan di .env dan dipakai ulang pada buka berikutnya.
+   Wizard hanya tampil jika Anda membuka Pengaturan Database secara manual.
+   Aplikasi akan membuka jendela desktop (Edge/Chrome App Mode) dan
+   membuat ikon di pojok kanan bawah (System Tray).
 
 4. Saat Anda klik kanan ikon System Tray -> "Keluar", database SQLite
    otomatis dikunci/dienkripsi ulang menjadi data\ebmd.vault (AES-256-GCM)

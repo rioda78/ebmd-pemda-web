@@ -10,7 +10,7 @@ Dirancang untuk membantu BPKAD, Pengurus Barang OPD, Inspektorat/APIP, dan Pimpi
 - **Peluncur Desktop 1-Klik (`eBMD-Desktop.exe`)**: [`releases/eBMD-Desktop.exe`](releases/eBMD-Desktop.exe) *(System Tray + Brankas SQLite Terenkripsi AES-256-GCM + Rotasi Backup Harian 7 Hari)*
 - **Mesin Aplikasi Mandiri (`aplikasi-aset-pemda.exe`)**: [`releases/aplikasi-aset-pemda.exe`](releases/aplikasi-aset-pemda.exe) *(Mendukung SQLite Standalone tanpa instalasi server & PostgreSQL Server LAN/Data Center)*
 - **Checksum SHA-256 Resmi**: [`aplikasi-aset-pemda.exe.sha256`](releases/aplikasi-aset-pemda.exe.sha256) | [`eBMD-Desktop.exe.sha256`](releases/eBMD-Desktop.exe.sha256)
-- **Skrip Setup Alternatif**: [`releases/setup-pemda.bat`](releases/setup-pemda.bat) & [`releases/setup-pemda.ps1`](releases/setup-pemda.ps1)
+- **Skrip Setup Opsional (tidak diperlukan untuk mode desktop)**: [`releases/setup-pemda.bat`](releases/setup-pemda.bat) & [`releases/setup-pemda.ps1`](releases/setup-pemda.ps1)
 - **Skema Database PostgreSQL (DDL Lengkap)**: [`database/ebmd_schema_postgres.sql`](database/ebmd_schema_postgres.sql)
 - **Buku Panduan Lengkap A–Z (DOCX)**: [`docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx`](docs/Petunjuk_Penggunaan_Aplikasi_Aset_Pemda.docx)
 
@@ -48,7 +48,7 @@ Edisi Gratis dan Edisi Berlisensi menggunakan **file eksekutable yang sama**. Pe
 ## Instalasi Cepat (Windows — Tanpa Install Database)
 1. Unduh `eBMD-Desktop.exe` dan `aplikasi-aset-pemda.exe` ke satu folder (misal `C:\eBMD\`).
 2. Klik dua kali **`eBMD-Desktop.exe`**.
-3. Pada jendela Setup, pilih **SQLite Terenkripsi (Disarankan)** → klik **Simpan & Jalankan e-BMD**.
+3. Tidak perlu menjalankan `setup-pemda.bat`: pada buka pertama peluncur otomatis membuat konfigurasi SQLite terenkripsi lokal, migrasi, dan seed referensi. Setelah itu pengaturan dipakai ulang dari `.env` (tidak ditanyakan ulang). Wizard hanya muncul bila Anda membuka Pengaturan Database secara manual.
 4. Setelah aplikasi terbuka di `http://127.0.0.1:8000`, buat akun Administrator pertama melalui menu **Daftar (`/register`)**.
 
 Untuk kerjasama implementasi Pemda, integrasi SIPD, atau permintaan lisensi resmi, silakan hubungi developer melalui repositori ini.

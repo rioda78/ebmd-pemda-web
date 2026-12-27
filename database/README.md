@@ -3,7 +3,7 @@
 File [`ebmd_schema_postgres.sql`](ebmd_schema_postgres.sql) berisi struktur lengkap seluruh tabel domain (100+ tabel berbahasa Indonesia singkat, indeks performa, kunci `UUID`, serta Materialized View `rekap_opd_kib`) untuk **PostgreSQL 15+**.
 
 ## Cara 1: Otomatis via Biner `.exe` (Direkomendasikan)
-Seluruh 71 migrasi dan seeder referensi nasional sudah tertanam di dalam `aplikasi-aset-pemda.exe`:
+Seluruh 72 migrasi dan seeder referensi nasional sudah tertanam di dalam `aplikasi-aset-pemda.exe`:
 1. Buat database kosong di PostgreSQL:
    ```sql
    CREATE DATABASE ebmd_pemda;
